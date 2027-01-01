@@ -1,0 +1,512 @@
+{
+  "hospital": {
+    "name": "VEER HOSPITAL®",
+    "shortName": "Veer Hospital",
+    "tagline": "55+ Years of Trust, Care & Commitment · SINCE 1971",
+    "description": "Veer Hospital is a multi-speciality healthcare institution in Uklana Mandi, Hisar, Haryana providing quality medical services at affordable prices since 1971.",
+    "establishedYear": 1971,
+    "accreditation": "SINCE 1971 · Quality Healthcare at Affordable Prices",
+    "addressLine1": "Uklana Mandi",
+    "addressLine2": "Hisar, Haryana – 125113",
+    "city": "Hisar, Haryana",
+    "country": "India",
+    "phone": "01693-233223",
+    "emergencyPhone": "01693-233223",
+    "email": "mail@veerhospital.in",
+    "website": "https://www.veerhospital.in",
+    "visitingHours": "Daily · Outpatient & Diagnostics",
+    "emergencyHours": "24/7 Emergency & 6-Bedded ICU",
+    "globalAppointmentUrl": "",
+    "mapEmbedNote": "Veer Hospital®, Uklana Mandi, Hisar, Haryana – 125113, India. Website: www.veerhospital.in",
+    "sanskritMotto": "कामये दुःखतप्तानां प्राणिनामार्तिनाशनम् ॥",
+    "instagram": "@veerhospitalonline",
+    "twitter": "@veerhospital"
+  },
+  "homepage": {
+    "heroEyebrow": "Since 1971 · Quality Healthcare at Affordable Prices",
+    "heroTitle": "55+ Years of",
+    "heroTitleAccent": "Trust, Care & Commitment.",
+    "heroSubtitle": "A multi-speciality healthcare institution serving Uklana Mandi, Hisar and surrounding communities with modern diagnostics, critical care, and compassion since 1971.",
+    "heroPrimaryCta": "Request an Appointment",
+    "heroSecondaryCta": "Explore facilities & services",
+    "introHeading": "Serving the community with compassion since 1971.",
+    "introBody": "Veer Hospital is a multi-speciality healthcare institution established with a vision to provide quality medical services at affordable prices. Since its inception, the hospital has remained committed to delivering accessible healthcare, maintaining high standards of medical care and serving the community with compassion and dedication.",
+    "missionText": "To provide accessible, affordable, and quality healthcare with compassion, dedication, and professionalism, while continuously strengthening our medical facilities and patient experience.",
+    "whyChooseTitle": "Why Choose Veer Hospital",
+    "whyChooseSubtitle": "Trusted legacy, compassionate physicians, modern facilities, and affordable care.",
+    "careersHeading": "Join the Veer Hospital Care Team",
+    "careersBody": "We welcome dedicated physicians, nurses, laboratory technologists, and support staff committed to compassionate community healthcare.",
+    "stats": [
+      { "id": "stat-1", "value": "55+ Years", "label": "Legacy of Community Care" },
+      { "id": "stat-2", "value": "Est. 1971", "label": "Uklana Mandi & Agroha Roots" },
+      { "id": "stat-3", "value": "6-Bed ICU", "label": "Monitored Critical Care" },
+      { "id": "stat-4", "value": "24/7 Desk", "label": "Call 01693-233223" }
+    ],
+    "whyChooseItems": [
+      {
+        "id": "why-1",
+        "title": "Experience & Professionalism",
+        "description": "With a legacy dating back to 1971, our clinical team provides personalised care and attentive recovery support.",
+        "icon": "shield"
+      },
+      {
+        "id": "why-2",
+        "title": "Physicians Who Listen",
+        "description": "Focused equally on treating acute conditions, preventive health screenings, and long-term family wellness.",
+        "icon": "heart"
+      },
+      {
+        "id": "why-3",
+        "title": "Modern Medical Facilities",
+        "description": "Equipped with a 6-bedded ICU, modern Operation Theatre, and reliable diagnostic imaging services.",
+        "icon": "activity"
+      },
+      {
+        "id": "why-4",
+        "title": "Accessible, Honest Pricing",
+        "description": "Dedicated to making dependable multi-speciality healthcare affordable for every family in the region.",
+        "icon": "wallet"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "3 January 1971",
+        "title": "The Journey Begins",
+        "text": "Serving humanity in Village Kuleri, near Agroha, Hisar, Haryana."
+      },
+      {
+        "date": "3 January 1973",
+        "title": "Veer Hospital Established",
+        "text": "Founded at Uklana Mandi to bring reliable medical care closer to families."
+      },
+      {
+        "date": "Today · 55+ Years",
+        "title": "Multi-Speciality Institution",
+        "text": "Modern diagnostics, 6-bedded ICU, Operation Theatre, and 24/7 compassionate care."
+      }
+    ]
+  },
+  "departments": [
+    {
+      "id": "dept-general-medicine",
+      "slug": "general-medicine",
+      "name": "General Medicine",
+      "summary": "Comprehensive adult diagnosis, chronic illness management, and preventive care.",
+      "description": "Our General Medicine department handles fever, metabolic disorders, hypertension, diabetes, respiratory illnesses, and routine preventive consultations.",
+      "image": "images/veer-building.jpg",
+      "featured": true,
+      "order": 1
+    },
+    {
+      "id": "dept-general-surgery",
+      "slug": "general-surgery",
+      "name": "General Surgery",
+      "summary": "Safe surgical procedures supported by our fully equipped Operation Theatre.",
+      "description": "Experienced surgical care for minor and major procedures with dedicated pre-operative assessment and post-operative recovery.",
+      "image": "images/robotic-suite.jpg",
+      "featured": true,
+      "order": 2
+    },
+    {
+      "id": "dept-dentistry",
+      "slug": "dentistry",
+      "name": "Dentistry",
+      "summary": "Complete oral healthcare, preventive hygiene, and restorative dental treatments.",
+      "description": "Gentle dental consultations covering preventive checkups, restorations, extractions, and family oral health guidance.",
+      "image": "images/private-suite.jpg",
+      "featured": true,
+      "order": 3
+    },
+    {
+      "id": "dept-anaesthesiology",
+      "slug": "anaesthesiology",
+      "name": "Anaesthesiology",
+      "summary": "Perioperative anaesthesia care, pain management, and continuous monitoring.",
+      "description": "Dedicated anaesthesiology specialists ensuring patient safety and comfort before, during, and after surgical procedures.",
+      "image": "images/robotic-suite.jpg",
+      "featured": true,
+      "order": 4
+    },
+    {
+      "id": "dept-pathology",
+      "slug": "pathology",
+      "name": "Pathology",
+      "summary": "Fully automated laboratory testing delivering timely, accurate diagnostic reports.",
+      "description": "Our Pathology department supports every clinical speciality with reliable haematology, biochemistry, and routine diagnostic panels.",
+      "image": "images/lab-facility.jpg",
+      "featured": true,
+      "order": 5
+    }
+  ],
+  "doctors": [
+    {
+      "id": "doc-rajinder-sharma",
+      "slug": "dr-rajinder-kumar-sharma",
+      "name": "Dr. Rajinder Kumar Sharma",
+      "title": "Founder, Veer Hospital",
+      "specialty": "General Medicine",
+      "departmentSlug": "general-medicine",
+      "photo": "images/founder-placeholder.jpg",
+      "qualifications": [
+        "Founder, Veer Hospital (Est. 1973)",
+        "Serving Humanity Since 3 January 1971"
+      ],
+      "experienceYears": 55,
+      "biography": "Dr. Rajinder Kumar Sharma embarked on his journey of serving humanity on 3 January 1971 in Village Kuleri, near Agroha, Hisar, Haryana. Recognising the need to extend healthcare services to a larger population, he established Veer Hospital at Uklana Mandi on 3 January 1973. (Note: Placeholder portrait image — replace with official founder photo via Admin Dashboard.)",
+      "languages": ["Hindi", "English"],
+      "consultationInfo": "Uklana Mandi Campus · Legacy Profile",
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "doc-elena-rostova",
+      "slug": "general-surgery-specialist",
+      "name": "Senior Consultant — Surgery",
+      "title": "Department of General Surgery",
+      "specialty": "General Surgery",
+      "departmentSlug": "general-surgery",
+      "photo": "images/doctor-arjun.jpg",
+      "qualifications": [
+        "Placeholder Specialist Profile — Update in Admin Panel"
+      ],
+      "experienceYears": 15,
+      "biography": "Update this sample consultant profile with the real doctor name, qualifications, photograph, and OPD timings inside the Administrator Dashboard.",
+      "languages": ["Hindi", "English"],
+      "consultationInfo": "Mon – Sat · Contact Reception (01693-233223)",
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "doc-mei-lin-chen",
+      "slug": "dentistry-pathology-team",
+      "name": "Senior Consultant — Dental Care",
+      "title": "Department of Dentistry",
+      "specialty": "Dentistry",
+      "departmentSlug": "dentistry",
+      "photo": "images/doctor-mei.jpg",
+      "qualifications": [
+        "Placeholder Specialist Profile — Update in Admin Panel"
+      ],
+      "experienceYears": 10,
+      "biography": "Update this sample consultant profile with the real doctor name, qualifications, photograph, and OPD timings inside the Administrator Dashboard.",
+      "languages": ["Hindi", "English"],
+      "consultationInfo": "Mon – Sat · Contact Reception (01693-233223)",
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-automated-lab",
+      "slug": "fully-automated-laboratory",
+      "name": "Fully Automated Laboratory",
+      "departmentSlug": "pathology",
+      "departmentName": "Pathology",
+      "summary": "A fully automated laboratory equipped to perform a wide range of diagnostic tests accurately and efficiently.",
+      "description": "Our Fully Automated Laboratory delivers rapid, dependable pathology results across haematology, clinical biochemistry, and routine preventive panels. Every test is reviewed carefully to support timely diagnosis and affordable care.",
+      "image": "images/lab-facility.jpg",
+      "treatments": [
+        "Complete Blood Count (CBC) & haematology panels",
+        "Blood sugar, lipid & thyroid profile testing",
+        "Liver & kidney function investigations",
+        "Routine urine & preventive health checkups"
+      ],
+      "facilities": [
+        "Fully automated diagnostic analyzers",
+        "Quality-controlled specimen handling",
+        "Fast turnaround reporting",
+        "Affordable diagnostic packages"
+      ],
+      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "svc-digital-xray",
+      "slug": "digital-x-ray",
+      "name": "Digital X-Ray",
+      "departmentSlug": "general-medicine",
+      "departmentName": "Diagnostic Imaging",
+      "summary": "Modern Digital X-Ray facility providing quality diagnostic imaging recognised for its advanced capabilities in the region.",
+      "description": "Veer Hospital’s Digital X-Ray unit delivers crisp, high-resolution radiographic imaging with streamlined digital processing, helping physicians diagnose fractures, chest conditions, and internal issues quickly.",
+      "image": "images/hospital-atrium.jpg",
+      "treatments": [
+        "Chest & pulmonary radiography",
+        "Orthopaedic & fracture imaging",
+        "Spine & joint X-ray evaluations",
+        "Abdominal diagnostic imaging"
+      ],
+      "facilities": [
+        "High-clarity Digital X-Ray system",
+        "Rapid image processing & review",
+        "Trained radiology technicians",
+        "Low-exposure patient safety protocols"
+      ],
+      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "svc-ecg",
+      "slug": "ecg-cardiac-assessment",
+      "name": "ECG",
+      "departmentSlug": "general-medicine",
+      "departmentName": "General Medicine",
+      "summary": "Electrocardiography facility for reliable cardiac assessment, rhythm checks, and ongoing monitoring.",
+      "description": "Our ECG facility enables fast, non-invasive electrical heart evaluations for patients presenting with chest discomfort, hypertension follow-up, pre-operative clearance, or routine heart screening.",
+      "image": "images/robotic-suite.jpg",
+      "treatments": [
+        "12-lead resting ECG assessment",
+        "Pre-operative cardiac screening",
+        "Hypertension & rhythm follow-up checks",
+        "Emergency chest pain evaluation"
+      ],
+      "facilities": [
+        "Digital ECG recording system",
+        "Immediate physician review",
+        "Integrated ICU cardiac monitoring",
+        "Comfortable examination room"
+      ],
+      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "svc-spirometry",
+      "slug": "spirometry",
+      "name": "Spirometry",
+      "departmentSlug": "general-medicine",
+      "departmentName": "General Medicine",
+      "summary": "Pulmonary function testing facility to assess lung function, airflow, and respiratory health.",
+      "description": "Spirometry provides objective measurement of lung capacity and breathing efficiency, assisting in the diagnosis and long-term management of asthma, COPD, and chronic respiratory symptoms.",
+      "image": "images/lab-facility.jpg",
+      "treatments": [
+        "Asthma & airway assessment",
+        "COPD & chronic cough evaluation",
+        "Baseline lung capacity screening",
+        "Treatment response monitoring"
+      ],
+      "facilities": [
+        "Calibrated pulmonary function testing unit",
+        "Hygienic single-use mouthpieces",
+        "Clear physician interpretation",
+        "Dedicated outpatient consultation space"
+      ],
+      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "appointmentUrl": "",
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "svc-operation-theatre",
+      "slug": "operation-theatre",
+      "name": "Fully Equipped Operation Theatre",
+      "departmentSlug": "general-surgery",
+      "departmentName": "General Surgery",
+      "summary": "A fully equipped Operation Theatre with the necessary infrastructure to support safe surgical procedures.",
+      "description": "Supported by our General Surgery and Anaesthesiology departments, Veer Hospital’s Operation Theatre maintains strict sterile standards, modern surgical lighting, and dependable patient monitoring equipment.",
+      "image": "images/robotic-suite.jpg",
+      "treatments": [
+        "General surgical procedures",
+        "Emergency minor & major surgeries",
+        "Perioperative anaesthesia support",
+        "Post-operative recovery monitoring"
+      ],
+      "facilities": [
+        "Modern surgical lighting & tables",
+        "Dedicated anaesthesia workstation",
+        "Strict sterilisation protocols",
+        "Direct coordination with ICU team"
+      ],
+      "relatedDoctorSlugs": ["general-surgery-specialist"],
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "svc-icu",
+      "slug": "intensive-care-unit-icu",
+      "name": "Intensive Care Unit (ICU)",
+      "departmentSlug": "anaesthesiology",
+      "departmentName": "Critical Care",
+      "summary": "A dedicated 6-bedded Intensive Care Unit equipped with modern, advanced medical equipment for continuous monitoring.",
+      "description": "Our 6-bedded Intensive Care Unit (ICU) provides round-the-clock critical care, multiparameter vital telemetry, oxygen support, and specialised patient management for serious and post-operative conditions.",
+      "image": "images/private-suite.jpg",
+      "treatments": [
+        "24/7 continuous vital signs monitoring",
+        "Critical medical & post-surgical stabilisation",
+        "Oxygen & respiratory support management",
+        "Specialised nursing & emergency care"
+      ],
+      "facilities": [
+        "6 dedicated ICU beds",
+        "Modern multiparameter bedside monitors",
+        "Trained critical care nursing team",
+        "Direct access to diagnostics & OT"
+      ],
+      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma", "general-surgery-specialist"],
+      "appointmentUrl": "",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "svc-patient-admission",
+      "slug": "patient-admission-facilities",
+      "name": "Patient Admission Facilities",
+      "departmentSlug": "general-medicine",
+      "departmentName": "Inpatient Care",
+      "summary": "Private AC Rooms, Semi-Private Rooms, and General Wards designed for patient comfort and affordability.",
+      "description": "We offer flexible, clean, and well-maintained inpatient accommodation options so every family can choose the room category that best fits their comfort needs and budget.",
+      "image": "images/private-suite.jpg",
+      "treatments": [
+        "Private AC Rooms for quiet recovery",
+        "Semi-Private Rooms balancing comfort & cost",
+        "General Wards with attentive nursing care",
+        "24/7 inpatient care coordination"
+      ],
+      "facilities": [
+        "Clean, hygienic patient suites",
+        "Attentive bedside nursing support",
+        "Family-friendly visiting environment",
+        "Affordable admission charges"
+      ],
+      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "appointmentUrl": "",
+      "featured": false,
+      "published": true
+    }
+  ],
+  "articles": [
+    {
+      "id": "art-1",
+      "slug": "55-years-of-veer-hospital-legacy",
+      "title": "55 Years of Trust, Care & Commitment: The Veer Hospital Journey",
+      "excerpt": "From Village Kuleri on 3 January 1971 to a trusted multi-speciality institution in Uklana Mandi, Hisar.",
+      "content": "The story of Veer Hospital began on 3 January 1971, when Founder Dr. Rajinder Kumar Sharma embarked on a lifelong mission of serving humanity in Village Kuleri, near Agroha, Hisar, Haryana.\n\nTwo years later, on 3 January 1973, he established Veer Hospital at Uklana Mandi to bring dependable, affordable medical care closer to families across the region.\n\nGuided by our philosophy — कामये दुःखतप्तानां प्राणिनामार्तिनाशनम् ॥ — Veer Hospital continues to combine modern diagnostic facilities, a 6-bedded ICU, and heartfelt compassion.",
+      "category": "Hospital Heritage",
+      "authorName": "Veer Hospital Editorial",
+      "authorRole": "Since 1971",
+      "image": "images/veer-building.jpg",
+      "publishedAt": "2027-01-01",
+      "readTimeMinutes": 4,
+      "published": true
+    },
+    {
+      "id": "art-2",
+      "slug": "importance-of-automated-pathology-diagnostics",
+      "title": "Why Automated Laboratory Diagnostics Matter for Timely Care",
+      "excerpt": "How accurate pathology testing, Digital X-Ray, ECG, and Spirometry help physicians make confident decisions.",
+      "content": "Reliable diagnosis is the foundation of effective treatment. With a Fully Automated Laboratory, Digital X-Ray, ECG, and Spirometry under one roof, patients receive faster answers without unnecessary travel.\n\nEarly detection through routine preventive bloodwork and respiratory checks helps families manage chronic conditions such as diabetes, hypertension, and asthma proactively.\n\nSpeak with your consulting physician at Veer Hospital (01693-233223) to learn which diagnostic checks are right for you.",
+      "category": "Diagnostics",
+      "authorName": "Pathology & Diagnostics Team",
+      "authorRole": "Veer Hospital",
+      "image": "images/lab-facility.jpg",
+      "publishedAt": "2026-12-18",
+      "readTimeMinutes": 4,
+      "published": true
+    },
+    {
+      "id": "art-3",
+      "slug": "understanding-intensive-care-monitoring",
+      "title": "Inside Our 6-Bedded Intensive Care Unit (ICU)",
+      "excerpt": "An overview of continuous monitoring, safety protocols, and family communication in critical care.",
+      "content": "Critical care requires vigilance, modern equipment, and calm teamwork. Veer Hospital’s dedicated 6-bedded ICU is equipped for continuous vital signs monitoring and immediate medical intervention.\n\nOur physicians and nursing team keep families informed clearly and compassionately at every stage of recovery.\n\nThis article is informational and does not replace emergency medical consultation. Call 01693-233223 for assistance.",
+      "category": "Critical Care",
+      "authorName": "Critical Care Team",
+      "authorRole": "Veer Hospital",
+      "image": "images/private-suite.jpg",
+      "publishedAt": "2026-12-05",
+      "readTimeMinutes": 3,
+      "published": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job-1",
+      "title": "Staff Nurse (ICU & Ward)",
+      "department": "Critical Care & Inpatient",
+      "location": "Uklana Mandi, Hisar, Haryana",
+      "employmentType": "Full-Time",
+      "summary": "Deliver compassionate nursing care across our 6-bedded ICU and inpatient rooms.",
+      "requirements": [
+        "Recognised nursing qualification (GNM / B.Sc Nursing)",
+        "Dedication to patient care and hygiene protocols"
+      ],
+      "applyEmail": "mail@veerhospital.in",
+      "published": true
+    },
+    {
+      "id": "job-2",
+      "title": "Laboratory Technician",
+      "department": "Pathology",
+      "location": "Uklana Mandi, Hisar, Haryana",
+      "employmentType": "Full-Time",
+      "summary": "Operate our Fully Automated Laboratory equipment and maintain accurate diagnostic reporting.",
+      "requirements": [
+        "DMLT / BMLT qualification",
+        "Experience with automated analyzers preferred"
+      ],
+      "applyEmail": "mail@veerhospital.in",
+      "published": true
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "test-1",
+      "patientLabel": "Sample Community Reflection — Uklana Mandi",
+      "department": "General Medicine",
+      "quote": "Generations of our family have trusted Veer Hospital for honest guidance, affordable treatment, and compassionate care.",
+      "rating": 5,
+      "published": true
+    },
+    {
+      "id": "test-2",
+      "patientLabel": "Sample Patient Reflection — Hisar",
+      "department": "Pathology & Digital X-Ray",
+      "quote": "Having automated lab tests, Digital X-Ray, and ECG all in one clean facility saved our family valuable time during an urgent visit.",
+      "rating": 5,
+      "published": true
+    },
+    {
+      "id": "test-3",
+      "patientLabel": "Sample Family Reflection — Agroha",
+      "department": "ICU & Inpatient Care",
+      "quote": "The doctors and nursing staff stayed calm, respectful, and attentive around the clock during our parent’s recovery.",
+      "rating": 5,
+      "published": true
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-1",
+      "title": "Veer Hospital Campus",
+      "category": "Campus",
+      "imageUrl": "images/veer-building.jpg",
+      "alt": "Veer Hospital building exterior in Uklana Mandi, Hisar, Haryana",
+      "published": true
+    },
+    {
+      "id": "gal-2",
+      "title": "Fully Automated Laboratory",
+      "category": "Diagnostics",
+      "imageUrl": "images/lab-facility.jpg",
+      "alt": "Modern automated pathology laboratory",
+      "published": true
+    },
+    {
+      "id": "gal-3",
+      "title": "Operation Theatre Suite",
+      "category": "Surgery",
+      "imageUrl": "images/robotic-suite.jpg",
+      "alt": "Fully equipped hospital operation theatre",
+      "published": true
+    }
+  ],
+  "inquiries": []
+}

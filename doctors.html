@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Doctors &amp; Specialists | Veer Hospital®</title>
+    <meta name="description" content="Browse Veer Hospital physicians and specialists. Filter by specialty, qualifications, and languages." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="doctors">
+    <a href="#main-content" class="sr-only skip-link">Skip to main content</a>
+    <div id="site-header"></div>
+
+    <main id="main-content">
+      <section class="page-hero">
+        <div class="container">
+          <p class="section-eyebrow-light">Medical Faculty</p>
+          <h1>Our Doctors &amp; <em>Specialists</em></h1>
+          <p class="lead">Meet the compassionate team serving Uklana Mandi, Hisar and surrounding areas with clinical dedication since 1971.</p>
+        </div>
+      </section>
+
+      <section class="section section-ivory">
+        <div class="container">
+          <div class="filter-bar reveal">
+            <div class="filter-top">
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <label for="doctor-search" class="sr-only">Search doctors by name, specialty, or language</label>
+                <input id="doctor-search" type="search" placeholder="Search by name, specialty, or language…" />
+                <button type="button" id="doctor-clear" class="search-clear" aria-label="Clear search">✕</button>
+              </div>
+              <p id="doctors-count" class="result-count" aria-live="polite"></p>
+            </div>
+            <div id="doctors-chips" class="chip-row" role="group" aria-label="Filter by specialty"></div>
+          </div>
+
+          <div id="doctors-grid" class="grid-3 reveal"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+    <script src="js/app.js"></script>
+  </body>
+</html>
