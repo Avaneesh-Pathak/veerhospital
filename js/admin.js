@@ -203,13 +203,27 @@
     }
   }
 
+  async function readJsonSafe(res) {
+    const text = await res.text();
+    if (!text) return {};
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new Error(
+        res.status === 404
+          ? 'Backend API endpoint is unavailable on this deployment.'
+          : 'Server returned an unexpected response.'
+      );
+    }
+  }
+
   async function api(method, payload) {
     const res = await fetch('/api/admin/content', {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: method === 'GET' ? undefined : JSON.stringify(payload),
     });
-    const json = await res.json();
+    const json = await readJsonSafe(res);
     if (!res.ok) throw new Error(json.error || 'Request failed');
     return json;
   }
@@ -770,7 +784,7 @@
           password: loginForm.elements.password.value,
         }),
       });
-      const json = await res.json();
+      const json = await readJsonSafe(res);
       if (!res.ok) throw new Error(json.error || 'Sign-in failed');
       await loadDashboard();
     } catch (err) {

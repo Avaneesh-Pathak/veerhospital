@@ -3715,6 +3715,7 @@ textarea:user-invalid {
 
 /* Upgraded Admin Portal */
 .admin-login-wrap {
+  width: 100%;
   max-width: 450px;
   margin: 36px auto;
 }
