@@ -818,7 +818,7 @@ function serveStatic(req, res, url) {
   }
 
   if (reqPath === '/') reqPath = '/index.html';
-  if (reqPath === '/favicon.ico') reqPath = '/favicon.svg';
+  if (reqPath === '/favicon.ico') reqPath = '/images/veer-logo.jpg';
 
   // Block sensitive dotfiles, server code, database file, docs, and private uploads
   const lower = reqPath.toLowerCase();
