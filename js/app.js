@@ -195,7 +195,7 @@
           <div class="nav-actions">
             ${window.VeerI18n ? window.VeerI18n.buildSwitcherMarkup('desktop') : ''}
             <a href="contact.html" class="btn btn-ghost-light btn-sm nav-cta-desktop">
-              <span>Request appointment</span>${ICONS.arrowUpRight}
+              <span>Appointment</span>${ICONS.arrowUpRight}
             </a>
             <button type="button" id="unified-menu-btn" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
               ${ICONS.menu}
