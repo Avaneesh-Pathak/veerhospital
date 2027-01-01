@@ -450,6 +450,7 @@
           <div class="field"><label for="h-twitter">X / Twitter Handle</label><input id="h-twitter" name="twitter" value="${esc(h.twitter)}"></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-sanskritMotto">Sanskrit Motto</label><input id="h-sanskritMotto" name="sanskritMotto" value="${esc(h.sanskritMotto)}"></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-globalAppointmentUrl">Global Appointment Booking URL (optional)</label><input id="h-globalAppointmentUrl" name="globalAppointmentUrl" value="${esc(h.globalAppointmentUrl)}" placeholder="https://..."></div>
+          <div class="field" style="grid-column:1 / -1"><label for="h-mapUrl">Google Maps Link URL</label><input id="h-mapUrl" name="mapUrl" value="${esc(h.mapUrl || '')}" placeholder="https://maps.app.goo.gl/..."></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-description">Short Description</label><textarea id="h-description" name="description" rows="2">${esc(h.description)}</textarea></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-mapEmbedNote">Campus Directions Note</label><textarea id="h-mapEmbedNote" name="mapEmbedNote" rows="2">${esc(h.mapEmbedNote)}</textarea></div>
         </div>

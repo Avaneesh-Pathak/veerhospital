@@ -101,7 +101,7 @@ const SECURITY_HEADERS = {
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https: blob:",
     "connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com",
-    "frame-src https://translate.google.com https://translate.googleapis.com",
+    "frame-src https://translate.google.com https://translate.googleapis.com https://maps.google.com https://www.google.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

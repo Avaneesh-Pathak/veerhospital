@@ -234,7 +234,11 @@
               <div class="footer-col">
                 <h3>Contact &amp; Hours</h3>
                 <ul>
-                  <li>${esc(h.addressLine1)}, ${esc(h.addressLine2)}, ${esc(h.country)}</li>
+                  <li>${
+                    h.mapUrl
+                      ? `<a href="${esc(h.mapUrl)}" target="_blank" rel="noopener noreferrer">${esc(h.addressLine1)}, ${esc(h.addressLine2)}, ${esc(h.country)}</a>`
+                      : `${esc(h.addressLine1)}, ${esc(h.addressLine2)}, ${esc(h.country)}`
+                  }</li>
                   <li><a href="${phoneHref(h.phone)}" style="color:#fff;font-weight:700">${esc(h.phone)}</a></li>
                   <li><a href="mailto:${esc(h.email)}">${esc(h.email)}</a></li>
                   <li style="color:rgba(235,226,207,0.78)">${esc(h.emergencyHours)}</li>
@@ -1076,20 +1080,43 @@
     const infoEl = document.getElementById('contact-info');
     if (infoEl) {
       const h = db.hospital;
+      const mapUrl = h.mapUrl || 'https://maps.app.goo.gl/UvmpXS2vri1JwSSGA';
+      const mapEmbedUrl =
+        h.mapEmbedUrl ||
+        'https://maps.google.com/maps?q=29.50169502813115,75.88707481029715&z=16&output=embed';
       infoEl.innerHTML = `
         <div class="info-card">
           <h2 style="margin:0;font-size:1.45rem;color:var(--forest-800)">Hospital Information</h2>
           <div class="info-list">
-            <div class="info-item"><span>${esc(h.addressLine1)}<br>${esc(h.addressLine2)}<br>${esc(h.city)}, ${esc(h.country)}</span></div>
+            <div class="info-item">
+              <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--forest-800);text-decoration:underline;text-underline-offset:3px">
+                ${esc(h.addressLine1)}<br>${esc(h.addressLine2)}<br>${esc(h.city)}, ${esc(h.country)}
+              </a>
+            </div>
             <div class="info-item"><a href="${phoneHref(h.phone)}" style="font-weight:700;color:var(--forest-800)">Phone: ${esc(h.phone)}</a></div>
             <div class="emergency-box">Emergency: ${esc(h.emergencyPhone)}</div>
             <div class="info-item"><a href="mailto:${esc(h.email)}">Email: ${esc(h.email)}</a></div>
             <div class="info-item"><span>Visiting Hours: ${esc(h.visitingHours)}<br>${esc(h.emergencyHours)}</span></div>
           </div>
+          <div style="margin-top:16px">
+            <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in Google Maps ${ICONS.arrowUpRight}</a>
+          </div>
         </div>
-        <div class="map-note">
-          <strong style="color:var(--forest-800)">Campus Location &amp; Directions</strong>
-          <p style="margin:6px 0 0">${esc(h.mapEmbedNote)}</p>
+        <div class="map-note" style="padding:14px">
+          <strong style="color:var(--forest-800);display:block;margin-bottom:8px">Campus Location &amp; Directions</strong>
+          <div style="border-radius:14px;overflow:hidden;border:1px solid var(--border-subtle);background:#e8f1ee">
+            <iframe
+              src="${esc(mapEmbedUrl)}"
+              title="Veer Hospital location on Google Maps"
+              width="100%"
+              height="240"
+              style="border:0;display:block"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <p style="margin:8px 0 0;font-size:0.84rem">${esc(h.mapEmbedNote)}</p>
         </div>
       `;
     }
