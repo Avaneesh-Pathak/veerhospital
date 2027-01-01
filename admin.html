@@ -4,66 +4,103 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Admin Portal | Veer Hospital</title>
+    <meta name="robots" content="noindex, nofollow" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/styles.css" />
+      <meta name="description" content="Protected management portal for Veer Hospital administrators." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta name="theme-color" content="#062b22" />
   </head>
-  <body data-page="admin">
+  <body data-page="admin" class="notranslate" translate="no">
     <a href="#main-content" class="sr-only skip-link">Skip to main content</a>
     <div id="site-header"></div>
 
     <main id="main-content" class="admin-shell">
       <div class="container">
         <!-- Login View -->
-        <div id="admin-login-view" style="max-width:440px;margin:32px auto">
-          <div class="info-card" style="padding:36px">
+        <div id="admin-login-view" class="admin-login-wrap">
+          <div class="info-card admin-login-card">
             <div style="text-align:center">
-              <img src="images/veer-logo.jpg" alt="Veer Hospital Logo" class="brand-logo" style="width:58px;height:58px;margin:0 auto" />
-              <h1 style="margin:16px 0 6px;font-family:var(--font-serif);font-size:2rem;color:var(--forest-800)">Veer Hospital Admin</h1>
-              <p style="margin:0;font-size:0.86rem;color:var(--ink-muted)">
-                Protected management portal backed directly by <code>db.json</code>.
+              <img src="images/veer-logo.jpg" alt="Veer Hospital Logo" class="brand-logo" style="width:62px;height:62px;margin:0 auto" />
+              <p class="section-eyebrow" style="justify-content:center;margin-top:16px">Authorized Access</p>
+              <h1 style="margin:6px 0 6px;font-family:var(--font-serif);font-size:2.1rem;color:var(--forest-800)">Veer Hospital Admin</h1>
+              <p style="margin:0;font-size:0.88rem;color:var(--ink-muted)">
+                Sign in to manage doctors, departments, services, stories, careers, applications, and inquiries.
               </p>
             </div>
-            <form id="admin-login-form" style="margin-top:24px">
+            <form id="admin-login-form" style="margin-top:24px" novalidate>
               <div id="admin-login-error" class="alert alert-error" role="alert" hidden></div>
               <div class="field">
                 <label for="admin-email">Administrator Email</label>
-                <input id="admin-email" name="email" type="email" required autocomplete="email" placeholder="admin@veerhospital.in" />
+                <input id="admin-email" name="email" type="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="admin@veerhospital.in" />
               </div>
               <div class="field" style="margin-top:16px">
                 <label for="admin-password">Password</label>
-                <input id="admin-password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••••••" />
+                <input id="admin-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
               </div>
-              <button type="submit" class="btn btn-forest" style="width:100%;margin-top:20px">Sign In</button>
+              <button type="submit" id="admin-login-btn" class="btn btn-forest" style="width:100%;margin-top:22px">Sign In to Portal</button>
             </form>
             <p style="margin:18px 0 0;text-align:center;font-size:0.78rem;color:var(--ink-muted)">
-              Credentials are configured via <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD_HASH</code> (or <code>ADMIN_PASSWORD</code>) in <code>.env.local</code>.
+              Protected hospital management workspace.
             </p>
           </div>
         </div>
 
         <!-- Dashboard View -->
         <div id="admin-dashboard-view" hidden>
-          <div class="section-header section-header-row">
+          <div class="section-header section-header-row" style="margin-bottom:24px">
             <div>
-              <p class="section-eyebrow">Admin Dashboard</p>
-              <h1 class="section-title" style="font-size:2rem">Manage <em>db.json</em> Content</h1>
+              <p class="section-eyebrow">Hospital Management Portal</p>
+              <h1 class="section-title" style="font-size:2.2rem">Manage <em>Veer Hospital</em></h1>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
               <a href="index.html" class="btn btn-outline btn-sm">View Website</a>
               <button id="admin-logout" type="button" class="btn btn-forest btn-sm">Sign Out</button>
             </div>
           </div>
-          <div id="admin-tabs" class="admin-tabs"></div>
-          <div id="admin-status" class="alert" hidden></div>
+
+          <!-- KPI Summary Strip -->
+          <div id="admin-kpi-grid" class="admin-kpi-grid"></div>
+
+          <!-- Navigation Tabs -->
+          <div id="admin-tabs" class="admin-tabs" role="tablist" aria-label="Management sections"></div>
+
+          <!-- Status Notification -->
+          <div id="admin-status" class="alert" role="status" hidden></div>
+
+          <!-- Active Section Content -->
           <div id="admin-content"></div>
         </div>
       </div>
     </main>
 
+    <!-- Reusable Create / Edit Modal Dialog -->
+    <dialog id="admin-editor-dialog" class="app-modal" closedby="any" aria-labelledby="admin-editor-title">
+      <div class="app-modal-inner">
+        <div class="app-modal-head">
+          <div>
+            <p class="section-eyebrow" id="admin-editor-eyebrow" style="margin-bottom:4px">Content Editor</p>
+            <h2 id="admin-editor-title" class="app-modal-title">Edit Entry</h2>
+          </div>
+          <button type="button" class="drawer-close" id="admin-editor-close" aria-label="Close editor">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <form id="admin-editor-form">
+          <div id="admin-editor-error" class="alert alert-error" role="alert" hidden></div>
+          <div id="admin-editor-fields" class="form-grid form-grid-2"></div>
+          <div class="app-modal-actions">
+            <button type="button" class="btn btn-outline" id="admin-editor-cancel">Cancel</button>
+            <button type="submit" class="btn btn-forest" id="admin-editor-save">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
     <div id="site-footer"></div>
-    <script src="js/app.js"></script>
-    <script src="js/admin.js"></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/admin.js" defer></script>
   </body>
 </html>

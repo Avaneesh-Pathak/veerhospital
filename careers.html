@@ -4,11 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Careers | Veer Hospital®</title>
-    <meta name="description" content="Join Veer Hospital. Explore open roles across nursing, medicine, diagnostics, and patient services." />
+    <meta name="description" content="Join Veer Hospital. Explore open roles across nursing, medicine, diagnostics, and patient services. Apply online and upload your PDF resume." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/styles.css" />
+      <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta name="theme-color" content="#062b22" />
+    <link rel="canonical" href="https://www.veerhospital.in/careers.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Veer Hospital" />
+    <meta property="og:title" content="Careers | Veer Hospital®" />
+    <meta property="og:description" content="Join Veer Hospital. Apply online for nursing, laboratory, medical, and support roles and upload your PDF resume directly." />
+    <meta property="og:url" content="https://www.veerhospital.in/careers.html" />
+    <meta property="og:image" content="https://www.veerhospital.in/images/veer-building.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body data-page="careers">
     <a href="#main-content" class="sr-only skip-link">Skip to main content</a>
@@ -19,22 +29,126 @@
         <div class="container">
           <p class="section-eyebrow-light">Careers &amp; Fellowships</p>
           <h1>Join the Veer Hospital <em>Care Team</em></h1>
-          <p class="lead">We welcome dedicated physicians, nurses, laboratory technologists, and support staff committed to compassionate community healthcare.</p>
+          <p class="lead">We welcome dedicated physicians, nurses, laboratory technologists, and support staff committed to compassionate community healthcare. Apply directly online below.</p>
+          <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
+            <a href="#openings" class="btn btn-gold">View Open Positions</a>
+            <button type="button" class="btn btn-ghost-light" id="general-apply-btn">Submit General Application</button>
+          </div>
         </div>
       </section>
 
-      <section class="section section-ivory">
+      <section id="openings" class="section section-ivory">
         <div class="container-narrow">
           <div class="section-header section-header-row reveal" style="border-bottom:1px solid var(--border-subtle);padding-bottom:18px">
             <h2 style="margin:0;color:var(--emerald-800)">Current Openings</h2>
             <span id="jobs-count" class="chip-tag"></span>
           </div>
           <div id="jobs-list" class="reveal"></div>
+
+          <div class="cta-strip reveal" style="margin-top:42px">
+            <div>
+              <h2 style="margin:0;font-size:1.35rem;color:var(--forest-800)">Don’t see your exact role listed?</h2>
+              <p style="margin:6px 0 0;font-size:0.92rem;color:var(--ink-secondary)">Send your contact details and PDF resume for future openings across medicine, nursing, diagnostics, and administration.</p>
+            </div>
+            <button type="button" class="btn btn-forest" id="general-apply-btn-2">Apply Directly</button>
+          </div>
         </div>
       </section>
     </main>
 
+    <!-- Native Modal Dialog for Direct Career Application & PDF Resume Upload -->
+    <dialog id="career-apply-dialog" class="app-modal" closedby="any" aria-labelledby="career-dialog-title">
+      <div class="app-modal-inner">
+        <div class="app-modal-head">
+          <div>
+            <p class="section-eyebrow" style="margin-bottom:4px">Online Application</p>
+            <h2 id="career-dialog-title" class="app-modal-title">Apply for a Position</h2>
+          </div>
+          <button type="button" class="drawer-close" id="career-dialog-close" aria-label="Close application form">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="career-apply-form" novalidate>
+          <div id="career-error-summary" class="alert alert-error" role="alert" tabindex="-1" hidden></div>
+          <div id="career-success" class="alert alert-success" role="status" hidden></div>
+
+          <div id="career-fields-wrap">
+            <div class="form-grid form-grid-2">
+              <div class="field" style="grid-column:1 / -1">
+                <label for="app-job">Position Applying For <span aria-hidden="true">*</span></label>
+                <select id="app-job" name="jobTitle" required>
+                  <option value="">Select a position…</option>
+                </select>
+                <span id="err-app-job" class="field-error" hidden></span>
+              </div>
+
+              <div class="field">
+                <label for="app-fullName">Full Name <span aria-hidden="true">*</span></label>
+                <input id="app-fullName" name="fullName" type="text" required autocomplete="name" placeholder="e.g. Priya Sharma" />
+                <span id="err-app-fullName" class="field-error" hidden></span>
+              </div>
+
+              <div class="field">
+                <label for="app-phone">Phone / WhatsApp Number <span aria-hidden="true">*</span></label>
+                <input id="app-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" />
+                <span id="err-app-phone" class="field-error" hidden></span>
+              </div>
+
+              <div class="field">
+                <label for="app-email">Email Address <span aria-hidden="true">*</span></label>
+                <input id="app-email" name="email" type="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" />
+                <span id="err-app-email" class="field-error" hidden></span>
+              </div>
+
+              <div class="field">
+                <label for="app-city">City / Address</label>
+                <input id="app-city" name="city" type="text" autocomplete="address-level2" placeholder="Uklana Mandi, Hisar" />
+              </div>
+
+              <div class="field">
+                <label for="app-qualification">Highest Qualification</label>
+                <input id="app-qualification" name="qualification" type="text" placeholder="e.g. B.Sc Nursing, DMLT, MBBS" />
+              </div>
+
+              <div class="field">
+                <label for="app-experience">Years of Experience</label>
+                <input id="app-experience" name="experience" type="text" placeholder="e.g. Fresher, 2 years, 5+ years" />
+              </div>
+
+              <div class="field" style="grid-column:1 / -1">
+                <label for="app-currentRole">Current / Previous Role (Optional)</label>
+                <input id="app-currentRole" name="currentRole" type="text" placeholder="e.g. Staff Nurse at City Hospital" />
+              </div>
+
+              <div class="field" style="grid-column:1 / -1">
+                <label for="app-coverLetter">Cover Note / Message (Optional)</label>
+                <textarea id="app-coverLetter" name="coverLetter" rows="3" placeholder="Tell us briefly about your experience, availability, and why you would like to join Veer Hospital."></textarea>
+              </div>
+
+              <div class="field" style="grid-column:1 / -1">
+                <label for="app-resume">Upload CV / Resume (PDF only, max 5 MB) <span aria-hidden="true">*</span></label>
+                <div class="file-dropzone" id="resume-dropzone">
+                  <input id="app-resume" name="resume" type="file" accept=".pdf,application/pdf" required aria-describedby="resume-hint err-app-resume" />
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="dropzone-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <p class="dropzone-title" id="resume-file-label">Click to choose your PDF resume or drag &amp; drop here</p>
+                  <span id="resume-hint" class="dropzone-hint">Strict requirement: <strong>.PDF</strong> format only · Maximum file size <strong>5 MB</strong></span>
+                </div>
+                <span id="err-app-resume" class="field-error" hidden></span>
+              </div>
+            </div>
+
+            <div class="app-modal-actions">
+              <button type="button" class="btn btn-outline" id="career-dialog-cancel">Cancel</button>
+              <button type="submit" class="btn btn-forest" id="career-submit-btn">Submit Application</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
     <div id="site-footer"></div>
-    <script src="js/app.js"></script>
+    <script src="js/translate.js" defer></script>
+    <script src="js/app.js" defer></script>
   </body>
 </html>

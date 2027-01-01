@@ -37,10 +37,26 @@
     "careersHeading": "Join the Veer Hospital Care Team",
     "careersBody": "We welcome dedicated physicians, nurses, laboratory technologists, and support staff committed to compassionate community healthcare.",
     "stats": [
-      { "id": "stat-1", "value": "55+ Years", "label": "Legacy of Community Care" },
-      { "id": "stat-2", "value": "Est. 1971", "label": "Uklana Mandi & Agroha Roots" },
-      { "id": "stat-3", "value": "6-Bed ICU", "label": "Monitored Critical Care" },
-      { "id": "stat-4", "value": "24/7 Desk", "label": "Call 01693-233223" }
+      {
+        "id": "stat-1",
+        "value": "55+ Years",
+        "label": "Legacy of Community Care"
+      },
+      {
+        "id": "stat-2",
+        "value": "Est. 1971",
+        "label": "Uklana Mandi & Agroha Roots"
+      },
+      {
+        "id": "stat-3",
+        "value": "6-Bed ICU",
+        "label": "Monitored Critical Care"
+      },
+      {
+        "id": "stat-4",
+        "value": "24/7 Desk",
+        "label": "Call 01693-233223"
+      }
     ],
     "whyChooseItems": [
       {
@@ -153,7 +169,10 @@
       ],
       "experienceYears": 55,
       "biography": "Dr. Rajinder Kumar Sharma embarked on his journey of serving humanity on 3 January 1971 in Village Kuleri, near Agroha, Hisar, Haryana. Recognising the need to extend healthcare services to a larger population, he established Veer Hospital at Uklana Mandi on 3 January 1973. (Note: Placeholder portrait image — replace with official founder photo via Admin Dashboard.)",
-      "languages": ["Hindi", "English"],
+      "languages": [
+        "Hindi",
+        "English"
+      ],
       "consultationInfo": "Uklana Mandi Campus · Legacy Profile",
       "appointmentUrl": "",
       "featured": true,
@@ -172,7 +191,10 @@
       ],
       "experienceYears": 15,
       "biography": "Update this sample consultant profile with the real doctor name, qualifications, photograph, and OPD timings inside the Administrator Dashboard.",
-      "languages": ["Hindi", "English"],
+      "languages": [
+        "Hindi",
+        "English"
+      ],
       "consultationInfo": "Mon – Sat · Contact Reception (01693-233223)",
       "appointmentUrl": "",
       "featured": true,
@@ -191,7 +213,10 @@
       ],
       "experienceYears": 10,
       "biography": "Update this sample consultant profile with the real doctor name, qualifications, photograph, and OPD timings inside the Administrator Dashboard.",
-      "languages": ["Hindi", "English"],
+      "languages": [
+        "Hindi",
+        "English"
+      ],
       "consultationInfo": "Mon – Sat · Contact Reception (01693-233223)",
       "appointmentUrl": "",
       "featured": true,
@@ -220,7 +245,9 @@
         "Fast turnaround reporting",
         "Affordable diagnostic packages"
       ],
-      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "relatedDoctorSlugs": [
+        "dr-rajinder-kumar-sharma"
+      ],
       "appointmentUrl": "",
       "featured": true,
       "published": true
@@ -246,7 +273,9 @@
         "Trained radiology technicians",
         "Low-exposure patient safety protocols"
       ],
-      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "relatedDoctorSlugs": [
+        "dr-rajinder-kumar-sharma"
+      ],
       "appointmentUrl": "",
       "featured": true,
       "published": true
@@ -272,7 +301,9 @@
         "Integrated ICU cardiac monitoring",
         "Comfortable examination room"
       ],
-      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "relatedDoctorSlugs": [
+        "dr-rajinder-kumar-sharma"
+      ],
       "appointmentUrl": "",
       "featured": true,
       "published": true
@@ -298,7 +329,9 @@
         "Clear physician interpretation",
         "Dedicated outpatient consultation space"
       ],
-      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "relatedDoctorSlugs": [
+        "dr-rajinder-kumar-sharma"
+      ],
       "appointmentUrl": "",
       "featured": false,
       "published": true
@@ -324,7 +357,9 @@
         "Strict sterilisation protocols",
         "Direct coordination with ICU team"
       ],
-      "relatedDoctorSlugs": ["general-surgery-specialist"],
+      "relatedDoctorSlugs": [
+        "general-surgery-specialist"
+      ],
       "appointmentUrl": "",
       "featured": true,
       "published": true
@@ -350,7 +385,10 @@
         "Trained critical care nursing team",
         "Direct access to diagnostics & OT"
       ],
-      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma", "general-surgery-specialist"],
+      "relatedDoctorSlugs": [
+        "dr-rajinder-kumar-sharma",
+        "general-surgery-specialist"
+      ],
       "appointmentUrl": "",
       "featured": true,
       "published": true
@@ -376,7 +414,9 @@
         "Family-friendly visiting environment",
         "Affordable admission charges"
       ],
-      "relatedDoctorSlugs": ["dr-rajinder-kumar-sharma"],
+      "relatedDoctorSlugs": [
+        "dr-rajinder-kumar-sharma"
+      ],
       "appointmentUrl": "",
       "featured": false,
       "published": true
@@ -508,5 +548,6 @@
       "published": true
     }
   ],
-  "inquiries": []
+  "inquiries": [],
+  "applications": []
 }

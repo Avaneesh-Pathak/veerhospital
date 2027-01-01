@@ -62,14 +62,17 @@
   }
 
   async function loadDb() {
-    try {
-      const res = await fetch('/api/data', { cache: 'no-store' });
-      if (res.ok) return await res.json();
-    } catch {
-      // Fallback to direct db.json for static previews
+    const isStaticNetlify = /\.netlify\.app$/i.test(window.location.hostname);
+    if (!isStaticNetlify) {
+      try {
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (res.ok) return await res.json();
+      } catch {
+        // Fallback to direct db.json for static previews
+      }
     }
     const res = await fetch('./db.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error('Unable to load db.json');
+    if (!res.ok) throw new Error('Unable to load hospital data');
     return await res.json();
   }
 
@@ -128,6 +131,7 @@
               <li><a href="admin.html" class="admin-link">Admin Portal</a></li>
             </ul>
             <div class="drawer-foot">
+              ${window.VeerI18n ? window.VeerI18n.buildSwitcherMarkup('drawer') : ''}
               ${appointmentLink('', h.globalAppointmentUrl, 'Request Appointment', 'btn-gold')}
               <p>24/7 Desk: <a href="${phoneHref(h.emergencyPhone)}"><strong>${esc(h.emergencyPhone)}</strong></a></p>
             </div>
@@ -160,6 +164,7 @@
             }>Admin</a>
           </nav>
           <div class="nav-actions">
+            ${window.VeerI18n ? window.VeerI18n.buildSwitcherMarkup('desktop') : ''}
             <a href="contact.html" class="btn btn-ghost-light btn-sm nav-cta-desktop">
               <span>Request appointment</span>${ICONS.arrowUpRight}
             </a>
@@ -183,6 +188,8 @@
       homeNavTarget.innerHTML = navHtml;
       setupDrawer('unified-menu-btn', 'mobile-nav-drawer');
     }
+
+    if (window.VeerI18n) window.VeerI18n.initAfterHeader();
 
     const footerTarget = document.getElementById('site-footer');
     if (footerTarget) {
@@ -844,36 +851,225 @@
     const listEl = document.getElementById('jobs-list');
     const countEl = document.getElementById('jobs-count');
     if (!listEl) return;
-    const jobs = db.jobs.filter((j) => j.published);
+    const jobs = (db.jobs || []).filter((j) => j.published);
     if (countEl) countEl.textContent = `${jobs.length} Open ${jobs.length === 1 ? 'Role' : 'Roles'}`;
 
     if (jobs.length === 0) {
-      listEl.innerHTML = '<div class="empty-state"><p style="color:var(--ink-muted)">No open roles are currently published. Please check back soon.</p></div>';
-      return;
+      listEl.innerHTML = '<div class="empty-state"><p style="color:var(--ink-muted)">No specific roles are listed right now, but you can still submit a general application with your PDF resume.</p></div>';
+    } else {
+      listEl.innerHTML = jobs
+        .map(
+          (j) => `
+          <article class="surface-card job-card">
+            <div class="job-head">
+              <div>
+                <span class="card-index" style="text-transform:uppercase">${esc(j.department)}</span>
+                <h3 class="card-title" style="font-size:1.4rem">${esc(j.title)}</h3>
+                <div class="job-meta">
+                  <span>${esc(j.location)}</span>
+                  <span>· ${esc(j.employmentType)}</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-forest" data-apply-job="${esc(j.title)}" data-apply-id="${esc(j.id)}">Apply Now ${ICONS.arrowRight}</button>
+            </div>
+            <p class="card-desc" style="margin-top:16px">${esc(j.summary)}</p>
+            <ul class="check-list check-list-2">
+              ${(j.requirements || []).map((r) => `<li><span style="color:var(--gold)">${ICONS.check}</span><span>${esc(r)}</span></li>`).join('')}
+            </ul>
+          </article>`
+        )
+        .join('');
     }
 
-    listEl.innerHTML = jobs
-      .map(
-        (j) => `
-        <article class="surface-card job-card">
-          <div class="job-head">
-            <div>
-              <span class="card-index" style="text-transform:uppercase">${esc(j.department)}</span>
-              <h3 class="card-title" style="font-size:1.4rem">${esc(j.title)}</h3>
-              <div class="job-meta">
-                <span>${esc(j.location)}</span>
-                <span>· ${esc(j.employmentType)}</span>
-              </div>
-            </div>
-            <a href="mailto:${esc(j.applyEmail)}?subject=${encodeURIComponent('Application: ' + j.title)}" class="btn btn-forest">Apply via Email</a>
-          </div>
-          <p class="card-desc" style="margin-top:16px">${esc(j.summary)}</p>
-          <ul class="check-list check-list-2">
-            ${(j.requirements || []).map((r) => `<li><span style="color:var(--gold)">${ICONS.check}</span><span>${esc(r)}</span></li>`).join('')}
-          </ul>
-        </article>`
-      )
-      .join('');
+    const dialog = document.getElementById('career-apply-dialog');
+    const form = document.getElementById('career-apply-form');
+    if (!dialog || !form) return;
+
+    // Fallback light dismiss for browsers without <dialog closedby>
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (e) => {
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+          dialog.close();
+        }
+      });
+    }
+
+    const jobSelect = document.getElementById('app-job');
+    const resumeInput = document.getElementById('app-resume');
+    const dropzone = document.getElementById('resume-dropzone');
+    const fileLabel = document.getElementById('resume-file-label');
+    const errSummary = document.getElementById('career-error-summary');
+    const successBox = document.getElementById('career-success');
+    const fieldsWrap = document.getElementById('career-fields-wrap');
+    const submitBtn = document.getElementById('career-submit-btn');
+    const MAX_PDF_BYTES = 5 * 1024 * 1024;
+
+    if (jobSelect) {
+      jobSelect.innerHTML =
+        `<option value="">Select a position…</option>` +
+        jobs.map((j) => `<option value="${esc(j.title)}" data-job-id="${esc(j.id)}">${esc(j.title)} — ${esc(j.department)}</option>`).join('') +
+        `<option value="General Application" data-job-id="general">General Application (Any Suitable Department)</option>`;
+    }
+
+    function setErr(id, msg) {
+      const el = document.getElementById(`err-${id}`);
+      const input = document.getElementById(id);
+      if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (el) {
+        el.textContent = msg;
+        el.hidden = !msg;
+      }
+    }
+
+    function validateResumeFile(file) {
+      if (!file) return 'Please upload your CV / Resume in PDF format.';
+      const isPdfName = /\.pdf$/i.test(file.name);
+      const isPdfMime = !file.type || file.type === 'application/pdf';
+      if (!isPdfName || !isPdfMime) {
+        return 'Only PDF (.pdf) files are allowed. Please convert your CV to PDF and try again.';
+      }
+      if (file.size === 0) return 'The selected file is empty.';
+      if (file.size > MAX_PDF_BYTES) {
+        const mb = (file.size / (1024 * 1024)).toFixed(2);
+        return `File is too large (${mb} MB). Maximum allowed size is 5 MB.`;
+      }
+      return '';
+    }
+
+    function updateFileUI(file) {
+      const msg = file ? validateResumeFile(file) : '';
+      if (file && !msg) {
+        const sizeLabel =
+          file.size >= 1024 * 1024
+            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+            : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+        fileLabel.innerHTML = `<strong>${esc(file.name)}</strong> (${sizeLabel}) — ready to upload`;
+        dropzone.classList.add('has-file');
+        dropzone.classList.remove('has-error');
+        setErr('app-resume', '');
+      } else {
+        fileLabel.textContent = 'Click to choose your PDF resume or drag & drop here';
+        dropzone.classList.remove('has-file');
+        if (msg) {
+          dropzone.classList.add('has-error');
+          setErr('app-resume', msg);
+        }
+      }
+    }
+
+    function openApplyDialog(presetTitle) {
+      form.reset();
+      errSummary.hidden = true;
+      successBox.hidden = true;
+      fieldsWrap.hidden = false;
+      dropzone.classList.remove('has-file', 'has-error');
+      fileLabel.textContent = 'Click to choose your PDF resume or drag & drop here';
+      ['app-job', 'app-fullName', 'app-phone', 'app-email', 'app-resume'].forEach((id) => setErr(id, ''));
+      if (presetTitle && jobSelect) jobSelect.value = presetTitle;
+      const titleEl = document.getElementById('career-dialog-title');
+      if (titleEl) titleEl.textContent = presetTitle && presetTitle !== 'General Application' ? `Apply: ${presetTitle}` : 'Career Application';
+      dialog.showModal();
+    }
+
+    listEl.querySelectorAll('[data-apply-job]').forEach((btn) => {
+      btn.addEventListener('click', () => openApplyDialog(btn.getAttribute('data-apply-job')));
+    });
+    document.getElementById('general-apply-btn')?.addEventListener('click', () => openApplyDialog('General Application'));
+    document.getElementById('general-apply-btn-2')?.addEventListener('click', () => openApplyDialog('General Application'));
+    document.getElementById('career-dialog-close')?.addEventListener('click', () => dialog.close());
+    document.getElementById('career-dialog-cancel')?.addEventListener('click', () => dialog.close());
+
+    resumeInput?.addEventListener('change', () => updateFileUI(resumeInput.files?.[0]));
+
+    if (dropzone && resumeInput) {
+      ['dragenter', 'dragover'].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('is-dragover');
+        })
+      );
+      ['dragleave', 'drop'].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('is-dragover');
+        })
+      );
+      dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        resumeInput.files = dt.files;
+        updateFileUI(file);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errSummary.hidden = true;
+      successBox.hidden = true;
+
+      const errors = [];
+      const jobVal = form.elements.jobTitle.value.trim();
+      const fullNameVal = form.elements.fullName.value.trim();
+      const phoneVal = form.elements.phone.value.trim();
+      const emailVal = form.elements.email.value.trim();
+      const file = resumeInput.files?.[0];
+
+      if (!jobVal) { setErr('app-job', 'Please select a position.'); errors.push('Select a position.'); } else setErr('app-job', '');
+      if (fullNameVal.length < 2) { setErr('app-fullName', 'Enter your full name.'); errors.push('Enter your full name.'); } else setErr('app-fullName', '');
+      if (phoneVal.replace(/\D/g, '').length < 7) { setErr('app-phone', 'Enter a valid phone number.'); errors.push('Enter a valid phone number.'); } else setErr('app-phone', '');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { setErr('app-email', 'Enter a valid email address.'); errors.push('Enter a valid email address.'); } else setErr('app-email', '');
+      const resumeErr = validateResumeFile(file);
+      if (resumeErr) {
+        setErr('app-resume', resumeErr);
+        dropzone.classList.add('has-error');
+        errors.push(resumeErr);
+      } else {
+        setErr('app-resume', '');
+      }
+
+      if (errors.length) {
+        errSummary.innerHTML = `<strong>Please fix the following before submitting:</strong><ul>${errors.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`;
+        errSummary.hidden = false;
+        errSummary.focus();
+        return;
+      }
+
+      const selectedOpt = jobSelect.selectedOptions?.[0];
+      const fd = new FormData();
+      fd.append('jobId', selectedOpt?.getAttribute('data-job-id') || 'general');
+      fd.append('jobTitle', jobVal);
+      fd.append('fullName', fullNameVal);
+      fd.append('phone', phoneVal);
+      fd.append('email', emailVal);
+      fd.append('city', form.elements.city.value.trim());
+      fd.append('qualification', form.elements.qualification.value.trim());
+      fd.append('experience', form.elements.experience.value.trim());
+      fd.append('currentRole', form.elements.currentRole.value.trim());
+      fd.append('coverLetter', form.elements.coverLetter.value.trim());
+      fd.append('resume', file);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading & Submitting…';
+      try {
+        const res = await fetch('/api/careers/apply', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Could not submit your application.');
+        successBox.innerHTML = `<strong>Application Submitted!</strong><p style="margin:6px 0 0">${esc(json.message)}</p><button type="button" class="btn btn-forest btn-sm" style="margin-top:14px" id="career-done-btn">Close Window</button>`;
+        successBox.hidden = false;
+        fieldsWrap.hidden = true;
+        document.getElementById('career-done-btn')?.addEventListener('click', () => dialog.close());
+      } catch (err) {
+        errSummary.innerHTML = `<strong>Submission failed</strong><p style="margin:6px 0 0">${esc(err.message)}</p>`;
+        errSummary.hidden = false;
+        errSummary.focus();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Application';
+      }
+    });
   }
 
   function setupContactPage(db) {
@@ -972,7 +1168,7 @@
         success.hidden = false;
         form.reset();
       } catch (err) {
-        summary.innerHTML = `<strong>Unable to submit inquiry</strong><p style="margin:6px 0 0">${esc(err.message)}. Start the local server with <code>npm start</code> to save inquiries to <code>db.json</code>.</p>`;
+        summary.innerHTML = `<strong>Unable to submit inquiry</strong><p style="margin:6px 0 0">${esc(err.message)}. Please try again or call our reception desk directly.</p>`;
         summary.hidden = false;
         summary.focus();
       } finally {

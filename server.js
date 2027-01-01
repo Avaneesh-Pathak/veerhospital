@@ -4,11 +4,31 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
+const os = require('node:os');
 
 const ROOT = __dirname;
-const DB_PATH = path.join(ROOT, 'db.json');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const SEED_DB_PATH = path.join(ROOT, 'db.json');
+const DB_PATH = IS_VERCEL ? path.join(os.tmpdir(), 'veer-hospital-db.json') : SEED_DB_PATH;
+const UPLOADS_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), 'veer-hospital-uploads', 'resumes')
+  : path.join(ROOT, 'uploads', 'resumes');
 const PORT = Number(process.env.PORT || 3000);
 const COOKIE_NAME = 'veer_admin_session';
+const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5 MB
+
+// Ensure private resume directory exists safely (never crash on read-only FS)
+function ensureDir(dir) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    return true;
+  } catch (err) {
+    console.warn('Could not create directory:', dir, err.message);
+    return false;
+  }
+}
+ensureDir(UPLOADS_DIR);
 
 // Load simple .env.local / .env values without external dependencies
 for (const envFile of ['.env.local', '.env']) {
@@ -30,7 +50,7 @@ for (const envFile of ['.env.local', '.env']) {
 }
 
 const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.createHash('sha256').update(ROOT).digest('hex');
+  process.env.SESSION_SECRET || crypto.createHash('sha256').update(`${ROOT}:veer-secret`).digest('hex');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -48,6 +68,8 @@ const MIME_TYPES = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
+const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.xml']);
+
 const VALID_COLLECTIONS = new Set([
   'departments',
   'doctors',
@@ -57,51 +79,216 @@ const VALID_COLLECTIONS = new Set([
   'testimonials',
   'gallery',
   'inquiries',
+  'applications',
 ]);
 
+const VALID_APP_STATUSES = new Set(['new', 'shortlisted', 'interviewed', 'hired', 'rejected']);
+const VALID_INQ_STATUSES = new Set(['new', 'reviewed', 'resolved']);
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  ...(process.env.NODE_ENV === 'production'
+    ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }
+    : {}),
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://translate.googleapis.com https://www.gstatic.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: https: blob:",
+    "connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com",
+    "frame-src https://translate.google.com https://translate.googleapis.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; '),
+};
+
+// Simple in-memory rate limiter
+const rateBuckets = new Map();
+function isRateLimited(key, maxRequests, windowMs) {
+  const now = Date.now();
+  const list = (rateBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
+  if (list.length >= maxRequests) {
+    rateBuckets.set(key, list);
+    return true;
+  }
+  list.push(now);
+  rateBuckets.set(key, list);
+  return false;
+}
+
+// Periodically prune stale rate-limit buckets
+setInterval(() => {
+  const cutoff = Date.now() - 15 * 60 * 1000;
+  for (const [k, list] of rateBuckets.entries()) {
+    const kept = list.filter((ts) => ts > cutoff);
+    if (kept.length === 0) rateBuckets.delete(k);
+    else rateBuckets.set(k, kept);
+  }
+}, 5 * 60 * 1000).unref();
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) return fwd.split(',')[0].trim();
+  return req.socket.remoteAddress || 'unknown';
+}
+
 function readDb() {
-  return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+  if (IS_VERCEL && !fs.existsSync(DB_PATH) && fs.existsSync(SEED_DB_PATH)) {
+    try {
+      fs.copyFileSync(SEED_DB_PATH, DB_PATH);
+    } catch {
+      // Fall back to reading seed DB directly
+      const raw = fs.readFileSync(SEED_DB_PATH, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.applications)) parsed.applications = [];
+      if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
+      if (!Array.isArray(parsed.gallery)) parsed.gallery = [];
+      return parsed;
+    }
+  }
+  const sourcePath = fs.existsSync(DB_PATH) ? DB_PATH : SEED_DB_PATH;
+  const raw = fs.readFileSync(sourcePath, 'utf8');
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed.applications)) parsed.applications = [];
+  if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
+  if (!Array.isArray(parsed.gallery)) parsed.gallery = [];
+  return parsed;
 }
 
 function writeDb(data) {
-  const tmp = `${DB_PATH}.tmp`;
+  const tmp = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   fs.renameSync(tmp, DB_PATH);
 }
 
-function sendJson(res, status, payload, headers = {}) {
-  res.writeHead(status, {
+function sendJson(req, res, status, payload, extraHeaders = {}) {
+  const body = Buffer.from(JSON.stringify(payload), 'utf8');
+  const headers = {
+    ...SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    ...headers,
-  });
-  res.end(JSON.stringify(payload));
+    ...extraHeaders,
+  };
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  if (body.length > 1024 && /\bgzip\b/.test(acceptEnc)) {
+    const gz = zlib.gzipSync(body);
+    headers['Content-Encoding'] = 'gzip';
+    headers['Vary'] = 'Accept-Encoding';
+    headers['Content-Length'] = gz.length;
+    res.writeHead(status, headers);
+    res.end(gz);
+    return;
+  }
+  headers['Content-Length'] = body.length;
+  res.writeHead(status, headers);
+  res.end(body);
 }
 
-function readBody(req, maxBytes = 1024 * 1024) {
+function readRawBody(req, maxBytes) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
+    let aborted = false;
     req.on('data', (chunk) => {
+      if (aborted) return;
       size += chunk.length;
       if (size > maxBytes) {
-        reject(new Error('Payload too large'));
+        aborted = true;
+        reject(new Error('PAYLOAD_TOO_LARGE'));
         req.destroy();
         return;
       }
       chunks.push(chunk);
     });
     req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8');
-      if (!raw) return resolve({});
-      try {
-        resolve(JSON.parse(raw));
-      } catch {
-        reject(new Error('Invalid JSON payload'));
-      }
+      if (aborted) return;
+      resolve(Buffer.concat(chunks));
     });
-    req.on('error', reject);
+    req.on('error', (err) => {
+      if (!aborted) reject(err);
+    });
   });
+}
+
+async function readJsonBody(req, maxBytes = 1024 * 1024) {
+  const buf = await readRawBody(req, maxBytes);
+  const raw = buf.toString('utf8');
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error('Invalid JSON payload');
+  }
+}
+
+// Lightweight zero-dependency multipart/form-data parser for PDF resume uploads
+function parseMultipart(buffer, contentType) {
+  const match = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType || '');
+  if (!match) throw new Error('Missing multipart boundary.');
+  const boundary = `--${(match[1] || match[2]).trim()}`;
+  const boundaryBuf = Buffer.from(boundary, 'utf8');
+  const fields = {};
+  const files = {};
+
+  let start = buffer.indexOf(boundaryBuf);
+  if (start === -1) throw new Error('Invalid multipart body.');
+
+  while (start !== -1) {
+    start += boundaryBuf.length;
+    // Closing boundary "--"
+    if (buffer[start] === 0x2d && buffer[start + 1] === 0x2d) break;
+    // Skip CRLF
+    if (buffer[start] === 0x0d && buffer[start + 1] === 0x0a) start += 2;
+    else if (buffer[start] === 0x0a) start += 1;
+
+    const nextBoundary = buffer.indexOf(boundaryBuf, start);
+    if (nextBoundary === -1) break;
+
+    let partEnd = nextBoundary;
+    if (buffer[partEnd - 2] === 0x0d && buffer[partEnd - 1] === 0x0a) partEnd -= 2;
+    else if (buffer[partEnd - 1] === 0x0a) partEnd -= 1;
+
+    const headerEnd = buffer.indexOf(Buffer.from('\r\n\r\n'), start);
+    let sepLen = 4;
+    let hEnd = headerEnd;
+    if (hEnd === -1) {
+      hEnd = buffer.indexOf(Buffer.from('\n\n'), start);
+      sepLen = 2;
+    }
+    if (hEnd === -1 || hEnd >= partEnd) {
+      start = nextBoundary;
+      continue;
+    }
+
+    const headerText = buffer.subarray(start, hEnd).toString('utf8');
+    const bodyBuf = buffer.subarray(hEnd + sepLen, partEnd);
+
+    const dispMatch = /content-disposition:[^\r\n]*?name="([^"]+)"/i.exec(headerText);
+    if (dispMatch) {
+      const name = dispMatch[1];
+      const fileMatch = /filename="([^"]*)"/i.exec(headerText);
+      const typeMatch = /content-type:\s*([^\r\n;]+)/i.exec(headerText);
+      if (fileMatch) {
+        files[name] = {
+          filename: path.basename(fileMatch[1] || ''),
+          contentType: (typeMatch ? typeMatch[1] : '').trim().toLowerCase(),
+          data: bodyBuf,
+        };
+      } else {
+        fields[name] = bodyBuf.toString('utf8');
+      }
+    }
+
+    start = nextBoundary;
+  }
+
+  return { fields, files };
 }
 
 function parseCookies(req) {
@@ -112,7 +299,13 @@ function parseCookies(req) {
     if (idx === -1) continue;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (k) {
+      try {
+        out[k] = decodeURIComponent(v);
+      } catch {
+        out[k] = v;
+      }
+    }
   }
   return out;
 }
@@ -143,7 +336,6 @@ function verifyToken(token) {
 
 function verifyPassword(password, storedHash) {
   if (!password || !storedHash) return false;
-  // Support scrypt:salt:hash format used by the original app
   if (storedHash.startsWith('scrypt:')) {
     const parts = storedHash.split(':');
     if (parts.length !== 3) return false;
@@ -152,7 +344,6 @@ function verifyPassword(password, storedHash) {
     const target = Buffer.from(hexHash, 'hex');
     return derived.length === target.length && crypto.timingSafeEqual(derived, target);
   }
-  // Support plain salt:hash format
   const parts = storedHash.split(':');
   if (parts.length === 2 && /^[0-9a-f]+$/i.test(parts[1])) {
     const [salt, hexHash] = parts;
@@ -176,38 +367,117 @@ function safeSlug(input) {
     .replace(/^-+|-+$/g, '');
 }
 
+function sanitizeFilename(name) {
+  return String(name || 'resume.pdf')
+    .replace(/[^a-zA-Z0-9._ -]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120) || 'resume.pdf';
+}
+
+function sanitizeText(val, maxLen = 2000) {
+  return String(val ?? '').trim().slice(0, maxLen);
+}
+
+function isPdfBuffer(buf) {
+  // Check strict %PDF- magic header
+  return (
+    Buffer.isBuffer(buf) &&
+    buf.length >= 5 &&
+    buf[0] === 0x25 && // %
+    buf[1] === 0x50 && // P
+    buf[2] === 0x44 && // D
+    buf[3] === 0x46 && // F
+    buf[4] === 0x2d    // -
+  );
+}
+
+function safeDeleteResume(storedFile) {
+  if (!storedFile || !/^[a-zA-Z0-9-]+\.pdf$/.test(storedFile)) return;
+  const full = path.join(UPLOADS_DIR, storedFile);
+  if (!full.startsWith(UPLOADS_DIR)) return;
+  if (fs.existsSync(full)) {
+    try {
+      fs.unlinkSync(full);
+    } catch {
+      // ignore unlink error
+    }
+  }
+}
+
 async function handleApi(req, res, url) {
   const { pathname } = url;
+  const ip = getClientIp(req);
 
-  // Public data endpoint (reads directly from db.json, omits private inquiries)
-  if (pathname === '/api/data' && req.method === 'GET') {
-    const db = readDb();
-    const { inquiries, ...publicDb } = db;
-    void inquiries;
-    return sendJson(res, 200, publicDb);
+  // Health-check endpoint for uptime monitoring
+  if (pathname === '/api/health' && req.method === 'GET') {
+    let dbOk = false;
+    try {
+      const checkPath = fs.existsSync(DB_PATH) ? DB_PATH : SEED_DB_PATH;
+      fs.accessSync(checkPath, fs.constants.R_OK);
+      dbOk = true;
+    } catch {
+      dbOk = false;
+    }
+    return sendJson(req, res, dbOk ? 200 : 503, {
+      status: dbOk ? 'ok' : 'degraded',
+      runtime: IS_VERCEL ? 'vercel-serverless' : 'node-server',
+      uptimeSec: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
   }
 
-  // Contact form submission (writes directly into db.json)
+  // Same-origin CSRF guard on state-changing requests
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originHost = new URL(origin).host;
+        const reqHost = req.headers.host || '';
+        if (originHost && reqHost && originHost !== reqHost) {
+          return sendJson(req, res, 403, { error: 'Cross-origin request blocked.' });
+        }
+      } catch {
+        return sendJson(req, res, 403, { error: 'Invalid origin header.' });
+      }
+    }
+  }
+
+  // Public data endpoint (omits private inquiries & career applications)
+  if (pathname === '/api/data' && req.method === 'GET') {
+    const db = readDb();
+    const { inquiries, applications, ...publicDb } = db;
+    void inquiries;
+    void applications;
+    return sendJson(req, res, 200, publicDb);
+  }
+
+  // Contact form submission
   if (pathname === '/api/contact' && req.method === 'POST') {
+    if (isRateLimited(`contact:${ip}`, 10, 10 * 60 * 1000)) {
+      return sendJson(req, res, 429, {
+        error: 'Too many submissions. Please wait a few minutes and try again.',
+      });
+    }
     let body;
     try {
-      body = await readBody(req);
+      body = await readJsonBody(req, 64 * 1024);
     } catch (err) {
-      return sendJson(res, 400, { error: err.message });
+      return sendJson(req, res, 400, { error: err.message });
     }
-    const fullName = String(body.fullName || '').trim();
-    const email = String(body.email || '').trim();
-    const phone = String(body.phone || '').trim();
-    const subject = String(body.subject || '').trim();
-    const message = String(body.message || '').trim();
+    const fullName = sanitizeText(body.fullName, 120);
+    const email = sanitizeText(body.email, 160);
+    const phone = sanitizeText(body.phone, 40);
+    const subject = sanitizeText(body.subject, 200);
+    const message = sanitizeText(body.message, 4000);
 
-    if (fullName.length < 2) return sendJson(res, 400, { error: 'Enter your full name.' });
+    if (fullName.length < 2) return sendJson(req, res, 400, { error: 'Enter your full name.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return sendJson(res, 400, { error: 'Enter a valid email address.' });
+      return sendJson(req, res, 400, { error: 'Enter a valid email address.' });
     }
-    if (!subject) return sendJson(res, 400, { error: 'Enter a subject for your inquiry.' });
+    if (!subject) return sendJson(req, res, 400, { error: 'Enter a subject for your inquiry.' });
     if (message.length < 10) {
-      return sendJson(res, 400, { error: 'Message must be at least 10 characters.' });
+      return sendJson(req, res, 400, { error: 'Message must be at least 10 characters.' });
     }
 
     const db = readDb();
@@ -218,12 +488,116 @@ async function handleApi(req, res, url) {
       phone,
       subject,
       message,
+      status: 'new',
       createdAt: new Date().toISOString(),
     };
-    db.inquiries = Array.isArray(db.inquiries) ? [entry, ...db.inquiries] : [entry];
+    db.inquiries = [entry, ...db.inquiries];
     writeDb(db);
-    return sendJson(res, 201, {
+    return sendJson(req, res, 201, {
       message: 'Thank you. Your inquiry has been received by our reception desk.',
+      id: entry.id,
+    });
+  }
+
+  // Public Career Application with PDF-only resume upload (<= 5 MB)
+  if (pathname === '/api/careers/apply' && req.method === 'POST') {
+    if (isRateLimited(`apply:${ip}`, 8, 10 * 60 * 1000)) {
+      return sendJson(req, res, 429, {
+        error: 'Too many applications submitted recently. Please try again shortly.',
+      });
+    }
+
+    const ct = String(req.headers['content-type'] || '');
+    if (!ct.toLowerCase().startsWith('multipart/form-data')) {
+      return sendJson(req, res, 400, { error: 'Please submit using multipart form data with a PDF resume.' });
+    }
+
+    let raw;
+    try {
+      // Allow slight multipart envelope overhead above 5 MB file
+      raw = await readRawBody(req, MAX_RESUME_BYTES + 256 * 1024);
+    } catch (err) {
+      if (err.message === 'PAYLOAD_TOO_LARGE') {
+        return sendJson(req, res, 413, { error: 'Resume file must be under 5 MB.' });
+      }
+      return sendJson(req, res, 400, { error: 'Could not read upload payload.' });
+    }
+
+    let parsed;
+    try {
+      parsed = parseMultipart(raw, ct);
+    } catch (err) {
+      return sendJson(req, res, 400, { error: err.message });
+    }
+
+    const f = parsed.fields;
+    const resume = parsed.files.resume;
+
+    const jobId = sanitizeText(f.jobId, 80);
+    const jobTitle = sanitizeText(f.jobTitle, 160);
+    const fullName = sanitizeText(f.fullName, 120);
+    const email = sanitizeText(f.email, 160);
+    const phone = sanitizeText(f.phone, 40);
+    const city = sanitizeText(f.city, 120);
+    const qualification = sanitizeText(f.qualification, 180);
+    const experience = sanitizeText(f.experience, 80);
+    const currentRole = sanitizeText(f.currentRole, 120);
+    const coverLetter = sanitizeText(f.coverLetter, 3000);
+
+    if (!jobTitle) return sendJson(req, res, 400, { error: 'Please select a position to apply for.' });
+    if (fullName.length < 2) return sendJson(req, res, 400, { error: 'Enter your full name.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return sendJson(req, res, 400, { error: 'Enter a valid email address.' });
+    }
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) {
+      return sendJson(req, res, 400, { error: 'Enter a valid phone number.' });
+    }
+    if (!resume || !resume.data || resume.data.length === 0) {
+      return sendJson(req, res, 400, { error: 'Please upload your CV / Resume in PDF format.' });
+    }
+    if (resume.data.length > MAX_RESUME_BYTES) {
+      return sendJson(req, res, 413, { error: 'Resume file size must be 5 MB or smaller.' });
+    }
+    if (!/\.pdf$/i.test(resume.filename)) {
+      return sendJson(req, res, 400, { error: 'Only PDF (.pdf) files are accepted.' });
+    }
+    if (resume.contentType && resume.contentType !== 'application/pdf' && resume.contentType !== 'application/octet-stream') {
+      return sendJson(req, res, 400, { error: 'Only PDF documents are allowed.' });
+    }
+    if (!isPdfBuffer(resume.data)) {
+      return sendJson(req, res, 400, { error: 'The uploaded file is not a valid PDF document.' });
+    }
+
+    const storedFile = `${crypto.randomUUID()}.pdf`;
+    ensureDir(UPLOADS_DIR);
+    const dest = path.join(UPLOADS_DIR, storedFile);
+    fs.writeFileSync(dest, resume.data);
+
+    const db = readDb();
+    const entry = {
+      id: `app-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      jobId: jobId || 'general',
+      jobTitle,
+      fullName,
+      email,
+      phone,
+      city,
+      qualification,
+      experience,
+      currentRole,
+      coverLetter,
+      resumeFile: storedFile,
+      resumeOriginalName: sanitizeFilename(resume.filename),
+      resumeSizeBytes: resume.data.length,
+      status: 'new',
+      createdAt: new Date().toISOString(),
+    };
+    db.applications = [entry, ...db.applications];
+    writeDb(db);
+
+    return sendJson(req, res, 201, {
+      message: 'Your application and PDF resume have been submitted successfully. Our HR team will contact you soon.',
       id: entry.id,
     });
   }
@@ -232,28 +606,32 @@ async function handleApi(req, res, url) {
   if (pathname === '/api/admin/auth') {
     if (req.method === 'GET') {
       const session = getSession(req);
-      if (!session) return sendJson(res, 401, { authenticated: false });
-      return sendJson(res, 200, {
+      if (!session) return sendJson(req, res, 401, { authenticated: false });
+      return sendJson(req, res, 200, {
         authenticated: true,
         user: { email: session.email, name: session.name, role: session.role },
       });
     }
     if (req.method === 'DELETE') {
       return sendJson(
+        req,
         res,
         200,
         { ok: true },
-        {
-          'Set-Cookie': `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
-        }
+        { 'Set-Cookie': `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` }
       );
     }
     if (req.method === 'POST') {
+      if (isRateLimited(`login:${ip}`, 10, 15 * 60 * 1000)) {
+        return sendJson(req, res, 429, {
+          error: 'Too many sign-in attempts. Please wait 15 minutes.',
+        });
+      }
       let body;
       try {
-        body = await readBody(req);
+        body = await readJsonBody(req, 16 * 1024);
       } catch (err) {
-        return sendJson(res, 400, { error: err.message });
+        return sendJson(req, res, 400, { error: err.message });
       }
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
@@ -262,9 +640,8 @@ async function handleApi(req, res, url) {
       const adminPlain = String(process.env.ADMIN_PASSWORD || '');
 
       if (!adminEmail || (!adminHash && !adminPlain)) {
-        return sendJson(res, 503, {
-          error:
-            'Admin login is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD) in .env.local.',
+        return sendJson(req, res, 503, {
+          error: 'Admin sign-in is not configured on the server.',
         });
       }
 
@@ -281,7 +658,7 @@ async function handleApi(req, res, url) {
       }
 
       if (!emailMatch || !passwordOk) {
-        return sendJson(res, 401, { error: 'Invalid email or password.' });
+        return sendJson(req, res, 401, { error: 'Invalid email or password.' });
       }
 
       const user = {
@@ -293,6 +670,7 @@ async function handleApi(req, res, url) {
       const token = signToken(user);
       const secureFlag = process.env.NODE_ENV === 'production' ? '; Secure' : '';
       return sendJson(
+        req,
         res,
         200,
         { ok: true, user: { email: user.email, name: user.name, role: user.role } },
@@ -303,20 +681,51 @@ async function handleApi(req, res, url) {
     }
   }
 
-  // Protected Admin Content CRUD directly on db.json
+  // Protected Admin resume download / inline preview
+  if (pathname.startsWith('/api/admin/resumes/') && req.method === 'GET') {
+    const session = getSession(req);
+    if (!session) return sendJson(req, res, 401, { error: 'Unauthorized.' });
+
+    const fileName = path.basename(pathname);
+    if (!/^[a-zA-Z0-9-]+\.pdf$/.test(fileName)) {
+      return sendJson(req, res, 400, { error: 'Invalid file reference.' });
+    }
+    const full = path.join(UPLOADS_DIR, fileName);
+    if (!full.startsWith(UPLOADS_DIR) || !fs.existsSync(full)) {
+      return sendJson(req, res, 404, { error: 'Resume file not found.' });
+    }
+
+    const db = readDb();
+    const record = db.applications.find((a) => a.resumeFile === fileName);
+    const downloadName = sanitizeFilename(record ? record.resumeOriginalName : fileName);
+    const asAttachment = url.searchParams.get('download') === '1';
+    const stat = fs.statSync(full);
+
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      'Content-Type': 'application/pdf',
+      'Content-Length': stat.size,
+      'Content-Disposition': `${asAttachment ? 'attachment' : 'inline'}; filename="${downloadName}"`,
+      'Cache-Control': 'private, no-store',
+    });
+    fs.createReadStream(full).pipe(res);
+    return;
+  }
+
+  // Protected Admin Content CRUD
   if (pathname === '/api/admin/content') {
     const session = getSession(req);
-    if (!session) return sendJson(res, 401, { error: 'Unauthorized. Please sign in.' });
+    if (!session) return sendJson(req, res, 401, { error: 'Unauthorized. Please sign in.' });
 
     if (req.method === 'GET') {
-      return sendJson(res, 200, readDb());
+      return sendJson(req, res, 200, readDb());
     }
 
     let body;
     try {
-      body = await readBody(req, 5 * 1024 * 1024);
+      body = await readJsonBody(req, 5 * 1024 * 1024);
     } catch (err) {
-      return sendJson(res, 400, { error: err.message });
+      return sendJson(req, res, 400, { error: err.message });
     }
 
     const db = readDb();
@@ -325,71 +734,114 @@ async function handleApi(req, res, url) {
       if (body.section === 'hospital' && body.data && typeof body.data === 'object') {
         db.hospital = { ...db.hospital, ...body.data };
         writeDb(db);
-        return sendJson(res, 200, { ok: true, db });
+        return sendJson(req, res, 200, { ok: true, db });
       }
       if (body.section === 'homepage' && body.data && typeof body.data === 'object') {
         db.homepage = { ...db.homepage, ...body.data };
         writeDb(db);
-        return sendJson(res, 200, { ok: true, db });
+        return sendJson(req, res, 200, { ok: true, db });
       }
-      return sendJson(res, 400, { error: 'Invalid section.' });
+      return sendJson(req, res, 400, { error: 'Invalid section.' });
     }
 
     if (req.method === 'POST') {
       const col = String(body.collection || '');
       const item = body.item;
       if (!VALID_COLLECTIONS.has(col) || !item || typeof item !== 'object') {
-        return sendJson(res, 400, { error: 'Invalid collection or item.' });
+        return sendJson(req, res, 400, { error: 'Invalid collection or item.' });
+      }
+      if (col === 'applications') {
+        return sendJson(req, res, 400, { error: 'Applications can only be submitted from the careers page.' });
       }
       const list = Array.isArray(db[col]) ? db[col] : [];
-      const id = String(item.id || `${col.slice(0, 3)}-${Date.now()}`);
+      const id = sanitizeText(item.id, 100) || `${col.slice(0, 3)}-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`;
       const nextItem = { ...item, id };
-      if ('slug' in nextItem && !nextItem.slug) {
+      if (['departments', 'doctors', 'services', 'articles'].includes(col) && !nextItem.slug) {
         nextItem.slug = safeSlug(nextItem.name || nextItem.title || id);
       }
       const idx = list.findIndex((x) => x.id === id);
-      if (idx >= 0) list[idx] = nextItem;
+      if (idx >= 0) list[idx] = { ...list[idx], ...nextItem };
       else list.unshift(nextItem);
       db[col] = list;
       writeDb(db);
-      return sendJson(res, 200, { ok: true, db });
+      return sendJson(req, res, 200, { ok: true, db, id });
+    }
+
+    if (req.method === 'PATCH') {
+      const col = String(body.collection || '');
+      const id = String(body.id || '');
+      const status = String(body.status || '');
+      if (col === 'applications' && VALID_APP_STATUSES.has(status)) {
+        const target = db.applications.find((x) => x.id === id);
+        if (!target) return sendJson(req, res, 404, { error: 'Application not found.' });
+        target.status = status;
+        writeDb(db);
+        return sendJson(req, res, 200, { ok: true, db });
+      }
+      if (col === 'inquiries' && VALID_INQ_STATUSES.has(status)) {
+        const target = db.inquiries.find((x) => x.id === id);
+        if (!target) return sendJson(req, res, 404, { error: 'Inquiry not found.' });
+        target.status = status;
+        writeDb(db);
+        return sendJson(req, res, 200, { ok: true, db });
+      }
+      return sendJson(req, res, 400, { error: 'Invalid status update.' });
     }
 
     if (req.method === 'DELETE') {
       const col = String(body.collection || '');
       const id = String(body.id || '');
       if (!VALID_COLLECTIONS.has(col) || !id) {
-        return sendJson(res, 400, { error: 'Invalid collection or id.' });
+        return sendJson(req, res, 400, { error: 'Invalid collection or id.' });
+      }
+      if (col === 'applications') {
+        const removed = db.applications.find((x) => x.id === id);
+        if (removed && removed.resumeFile) safeDeleteResume(removed.resumeFile);
       }
       db[col] = (Array.isArray(db[col]) ? db[col] : []).filter((x) => x.id !== id);
       writeDb(db);
-      return sendJson(res, 200, { ok: true, db });
+      return sendJson(req, res, 200, { ok: true, db });
     }
   }
 
-  return sendJson(res, 404, { error: 'API endpoint not found.' });
+  return sendJson(req, res, 404, { error: 'API endpoint not found.' });
 }
 
 function serveStatic(req, res, url) {
-  let reqPath = decodeURIComponent(url.pathname);
-  if (reqPath === '/') reqPath = '/index.html';
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad request');
+    return;
+  }
 
-  // Block sensitive dotfiles & server code from direct download
+  if (reqPath === '/') reqPath = '/index.html';
+  if (reqPath === '/favicon.ico') reqPath = '/favicon.svg';
+
+  // Block sensitive dotfiles, server code, database file, docs, and private uploads
+  const lower = reqPath.toLowerCase();
   const baseName = path.basename(reqPath);
   if (
     baseName.startsWith('.') ||
-    reqPath === '/server.js' ||
-    reqPath === '/package.json' ||
-    reqPath === '/package-lock.json'
+    lower === '/server.js' ||
+    lower === '/package.json' ||
+    lower === '/package-lock.json' ||
+    lower === '/db.json' ||
+    lower === '/readme.md' ||
+    lower.startsWith('/uploads/') ||
+    lower.startsWith('/design-system/') ||
+    lower.startsWith('/node_modules/')
   ) {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
     return;
   }
 
   let filePath = path.normalize(path.join(ROOT, reqPath));
   if (!filePath.startsWith(ROOT)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(403, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
   }
@@ -402,24 +854,54 @@ function serveStatic(req, res, url) {
   }
 
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    const notFound = path.join(ROOT, 'index.html');
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    if (fs.existsSync(notFound)) {
-      res.end(
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page Not Found | Veer Hospital</title><link rel="stylesheet" href="/css/styles.css"></head><body class="notfound-body"><div class="surface-card notfound-card"><p class="section-eyebrow">Error 404</p><h1>Page Not Found</h1><p>The hospital page you requested may have moved or is unavailable.</p><a class="btn btn-forest" href="/index.html">Return Home</a></div></body></html>`
-      );
-    } else {
-      res.end('Not Found');
-    }
+    res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page Not Found | Veer Hospital</title><link rel="stylesheet" href="/css/styles.css"></head><body class="notfound-body"><div class="surface-card notfound-card"><p class="section-eyebrow">Error 404</p><h1>Page Not Found</h1><p>The hospital page you requested may have moved or is unavailable.</p><a class="btn btn-forest" href="/index.html">Return Home</a></div></body></html>`
+    );
     return;
   }
 
+  const stat = fs.statSync(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const mime = MIME_TYPES[ext] || 'application/octet-stream';
-  res.writeHead(200, {
+  const etag = `"${stat.size}-${Math.floor(stat.mtimeMs)}"`;
+
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, { ...SECURITY_HEADERS, ETag: etag });
+    res.end();
+    return;
+  }
+
+  const isStaticAsset = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico', '.woff2'].includes(ext);
+  const cacheControl =
+    ext === '.html'
+      ? 'no-cache'
+      : isStaticAsset
+      ? 'public, max-age=604800, immutable'
+      : 'public, max-age=3600';
+
+  const baseHeaders = {
+    ...SECURITY_HEADERS,
     'Content-Type': mime,
-    'Cache-Control': ext === '.json' || ext === '.html' ? 'no-cache' : 'public, max-age=86400',
-  });
+    'Cache-Control': cacheControl,
+    ETag: etag,
+  };
+
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  if (COMPRESSIBLE_EXTS.has(ext) && /\bgzip\b/.test(acceptEnc) && stat.size > 1024) {
+    const data = fs.readFileSync(filePath);
+    const gz = zlib.gzipSync(data);
+    res.writeHead(200, {
+      ...baseHeaders,
+      'Content-Encoding': 'gzip',
+      'Vary': 'Accept-Encoding',
+      'Content-Length': gz.length,
+    });
+    res.end(gz);
+    return;
+  }
+
+  res.writeHead(200, { ...baseHeaders, 'Content-Length': stat.size });
   fs.createReadStream(filePath).pipe(res);
 }
 
@@ -433,7 +915,11 @@ const server = http.createServer(async (req, res) => {
     serveStatic(req, res, url);
   } catch (err) {
     console.error('Server error:', err);
-    sendJson(res, 500, { error: 'Internal server error' });
+    if (!res.headersSent) {
+      sendJson(req, res, 500, { error: 'Internal server error' });
+    } else {
+      res.end();
+    }
   }
 });
 
