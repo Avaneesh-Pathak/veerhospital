@@ -447,7 +447,11 @@
           <div class="field"><label for="h-visitingHours">Visiting / OPD Hours</label><input id="h-visitingHours" name="visitingHours" value="${esc(h.visitingHours)}"></div>
           <div class="field"><label for="h-emergencyHours">Emergency Hours</label><input id="h-emergencyHours" name="emergencyHours" value="${esc(h.emergencyHours)}"></div>
           <div class="field"><label for="h-instagram">Instagram Handle</label><input id="h-instagram" name="instagram" value="${esc(h.instagram)}"></div>
+          <div class="field"><label for="h-facebook">Facebook Handle</label><input id="h-facebook" name="facebook" value="${esc(h.facebook || '')}"></div>
           <div class="field"><label for="h-twitter">X / Twitter Handle</label><input id="h-twitter" name="twitter" value="${esc(h.twitter)}"></div>
+          <div class="field"><label for="h-instagramUrl">Instagram URL</label><input id="h-instagramUrl" name="instagramUrl" value="${esc(h.instagramUrl || '')}" placeholder="https://www.instagram.com/..."></div>
+          <div class="field"><label for="h-facebookUrl">Facebook URL</label><input id="h-facebookUrl" name="facebookUrl" value="${esc(h.facebookUrl || '')}" placeholder="https://www.facebook.com/..."></div>
+          <div class="field"><label for="h-twitterUrl">X / Twitter URL</label><input id="h-twitterUrl" name="twitterUrl" value="${esc(h.twitterUrl || '')}" placeholder="https://x.com/..."></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-sanskritMotto">Sanskrit Motto</label><input id="h-sanskritMotto" name="sanskritMotto" value="${esc(h.sanskritMotto)}"></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-globalAppointmentUrl">Global Appointment Booking URL (optional)</label><input id="h-globalAppointmentUrl" name="globalAppointmentUrl" value="${esc(h.globalAppointmentUrl)}" placeholder="https://..."></div>
           <div class="field" style="grid-column:1 / -1"><label for="h-mapUrl">Google Maps Link URL</label><input id="h-mapUrl" name="mapUrl" value="${esc(h.mapUrl || '')}" placeholder="https://maps.app.goo.gl/..."></div>

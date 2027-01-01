@@ -31,7 +31,36 @@
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
     chevronRight:
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+    instagram:
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>',
+    facebook:
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+    xSocial:
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
   };
+
+  function socialLinksHtml(h, variant) {
+    const igHandle = String(h.instagram || 'veerhospitalonline').replace(/^@/, '');
+    const fbHandle = String(h.facebook || 'veerhospitalonline').replace(/^@/, '');
+    const xHandle = String(h.twitter || 'veerhospital').replace(/^@/, '');
+    const igUrl = h.instagramUrl || `https://www.instagram.com/${encodeURIComponent(igHandle)}`;
+    const fbUrl = h.facebookUrl || `https://www.facebook.com/${encodeURIComponent(fbHandle)}`;
+    const xUrl = h.twitterUrl || `https://x.com/${encodeURIComponent(xHandle)}`;
+    const cls = variant === 'light' ? 'social-links is-light' : 'social-links';
+    return `
+      <div class="${cls}" aria-label="Veer Hospital social media links">
+        <a href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Follow Veer Hospital on Instagram" title="Instagram">
+          ${ICONS.instagram}<span>Instagram</span>
+        </a>
+        <a href="${esc(fbUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Follow Veer Hospital on Facebook" title="Facebook">
+          ${ICONS.facebook}<span>Facebook</span>
+        </a>
+        <a href="${esc(xUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Follow Veer Hospital on X" title="X">
+          ${ICONS.xSocial}<span>X</span>
+        </a>
+      </div>
+    `;
+  }
 
   const NAV_ITEMS = [
     { href: 'index.html', label: 'Home' },
@@ -210,6 +239,7 @@
                   55+ years of accessible, affordable, and compassionate multi-speciality healthcare for Uklana Mandi, Hisar, and surrounding communities.
                 </p>
                 <p class="footer-motto">${esc(h.sanskritMotto)}</p>
+                ${socialLinksHtml(h, 'dark')}
               </div>
               <div class="footer-col">
                 <h3>Hospital</h3>
@@ -247,7 +277,7 @@
             </div>
             <div class="footer-bottom">
               <span>© ${year} ${esc(h.name)}. Quality Healthcare at Affordable Prices.</span>
-              <span>Instagram: ${esc(h.instagram)} · X: ${esc(h.twitter)}</span>
+              <span>Follow us on Instagram · Facebook · X</span>
             </div>
           </div>
         </footer>
@@ -1100,6 +1130,10 @@
           </div>
           <div style="margin-top:16px">
             <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in Google Maps ${ICONS.arrowUpRight}</a>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-subtle)">
+            <p style="margin:0 0 10px;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted)">Connect With Us</p>
+            ${socialLinksHtml(h, 'light')}
           </div>
         </div>
         <div class="map-note" style="padding:14px">
