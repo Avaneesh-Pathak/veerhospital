@@ -4162,3 +4162,196 @@ textarea:user-invalid {
   border-color: var(--saffron-rich);
   color: #fff;
 }
+
+
+/* ============================================================================
+   EXTENDED VEER HOSPITAL SAFFRON ACCENTS ACROSS ALL PAGES
+   Uses the darker, richer logo saffron (#b84a00 / #d45d00 / #fff1e0)
+   while keeping all other theme colors unchanged.
+   ============================================================================ */
+
+/* Global text highlights, eyebrows & section titles */
+.section-eyebrow,
+.section-eyebrow-light,
+.card-index,
+.footer-motto {
+  color: var(--saffron);
+}
+.section-eyebrow::before,
+.section-eyebrow-light::before {
+  background: var(--saffron-rich);
+}
+.section-title em,
+.page-hero h1 em {
+  color: var(--saffron-rich);
+}
+
+/* Inner page hero banner eyebrow & accent line */
+.page-hero {
+  border-bottom: 4px solid var(--saffron-rich);
+}
+.page-hero .section-eyebrow-light {
+  color: #ffd3a3;
+}
+.page-hero .section-eyebrow-light::before {
+  background: var(--saffron-rich);
+}
+.page-hero h1 em {
+  color: #ffd3a3;
+}
+
+/* Header active & brand subtitle across all inner pages */
+.hero-header.is-inner {
+  border-bottom: 2px solid rgba(184, 74, 0, 0.22);
+}
+.hero-header.is-inner .brand-sub {
+  color: var(--saffron);
+}
+.hero-header.is-inner .desktop-nav a:hover,
+.hero-header.is-inner .desktop-nav a.active {
+  background: var(--saffron-soft);
+  color: var(--saffron);
+}
+.hero-header.is-inner .desktop-nav a.admin-nav {
+  color: var(--saffron);
+  border-color: rgba(184, 74, 0, 0.35);
+}
+
+/* Primary & Outline buttons / hover states */
+.btn-outline:hover {
+  border-color: var(--saffron-rich);
+  color: var(--saffron);
+  background: var(--saffron-soft);
+}
+.section-link {
+  color: var(--saffron);
+}
+.section-link:hover {
+  color: var(--saffron-hover);
+}
+
+/* Chips, badges & active filters */
+.chip-tag {
+  background: var(--saffron-soft);
+  color: var(--saffron);
+  border: 1px solid rgba(184, 74, 0, 0.22);
+}
+.filter-chip:hover {
+  border-color: var(--saffron-rich);
+  color: var(--saffron);
+}
+.filter-chip.active,
+.admin-tabs button[aria-selected='true'],
+.admin-tabs .active {
+  background: var(--saffron-rich);
+  border-color: var(--saffron-rich);
+  color: #fff;
+}
+
+/* Cards, feature icons, checkmarks & hover accents */
+.surface-card:hover,
+.job-card:hover,
+.info-card:hover {
+  border-color: rgba(184, 74, 0, 0.32);
+}
+.surface-card:hover .card-title {
+  color: var(--saffron);
+}
+.check-list svg,
+.why-icon,
+.feature-icon {
+  color: var(--saffron-rich);
+}
+.why-icon,
+.feature-icon {
+  background: var(--saffron-soft);
+  border-color: rgba(184, 74, 0, 0.22);
+}
+.emblem-frame {
+  border-color: rgba(184, 74, 0, 0.28);
+}
+.emblem-meta span:last-child {
+  color: var(--saffron);
+  font-weight: 700;
+}
+
+/* Guiding philosophy / mission band & callouts */
+.philosophy-banner {
+  border-top: 4px solid var(--saffron-rich);
+  border-bottom: 4px solid var(--saffron-rich);
+}
+.sanskrit-quote {
+  color: #ffd3a3;
+}
+.mission-box {
+  border-color: rgba(212, 93, 0, 0.45);
+}
+.mission-box h3 {
+  color: #ffd3a3;
+}
+.cta-strip {
+  border-left: 4px solid var(--saffron-rich);
+  background: linear-gradient(90deg, var(--saffron-soft) 0%, #ffffff 55%);
+}
+.emergency-box {
+  background: var(--saffron-soft);
+  border: 1px solid rgba(184, 74, 0, 0.3);
+  color: var(--saffron);
+}
+
+/* Timeline markers */
+.timeline-date {
+  color: var(--saffron);
+}
+
+/* Footer saffron accent bar & headings */
+.site-footer {
+  border-top: 4px solid var(--saffron-rich);
+}
+.site-footer h3 {
+  color: #ffd3a3;
+}
+.site-footer .footer-motto {
+  color: #ffd3a3;
+}
+.site-footer a:hover {
+  color: #ffd3a3;
+}
+
+/* Focus rings & form accents */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--saffron-rich);
+  outline-offset: 2px;
+}
+
+/* Admin KPI & accents */
+.admin-kpi-card {
+  border-top: 3px solid var(--saffron-rich);
+}
+.admin-kpi-badge {
+  background: var(--saffron-soft);
+  color: var(--saffron);
+}
+
+/* Language welcome banner accent */
+.lang-banner {
+  border-color: rgba(212, 93, 0, 0.55);
+}
+.lang-banner-icon {
+  background: rgba(212, 93, 0, 0.25);
+  color: #ffd3a3;
+}
+.lang-pill {
+  border-color: rgba(212, 93, 0, 0.55);
+  background: rgba(212, 93, 0, 0.2);
+  color: #ffe3c4;
+}
+.lang-pill:hover {
+  background: var(--saffron-rich);
+  border-color: var(--saffron-rich);
+  color: #fff;
+}
