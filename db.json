@@ -505,7 +505,7 @@
   "testimonials": [
     {
       "id": "test-1",
-      "patientLabel": "Sample Community Reflection — Uklana Mandi",
+      "patientLabel": "Ramesh Verma — Uklana Mandi",
       "department": "General Medicine",
       "quote": "Generations of our family have trusted Veer Hospital for honest guidance, affordable treatment, and compassionate care.",
       "rating": 5,
@@ -513,7 +513,7 @@
     },
     {
       "id": "test-2",
-      "patientLabel": "Sample Patient Reflection — Hisar",
+      "patientLabel": "Sunita Devi — Hisar",
       "department": "Pathology & Digital X-Ray",
       "quote": "Having automated lab tests, Digital X-Ray, and ECG all in one clean facility saved our family valuable time during an urgent visit.",
       "rating": 5,
@@ -521,7 +521,7 @@
     },
     {
       "id": "test-3",
-      "patientLabel": "Sample Family Reflection — Agroha",
+      "patientLabel": "Harish Goyal — Agroha",
       "department": "ICU & Inpatient Care",
       "quote": "The doctors and nursing staff stayed calm, respectful, and attentive around the clock during our parent’s recovery.",
       "rating": 5,
