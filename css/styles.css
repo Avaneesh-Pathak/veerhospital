@@ -4984,3 +4984,32 @@ textarea:focus-visible {
 .page-hero .section-eyebrow-light::before {
   background: #ff9f43;
 }
+
+
+/* Unified Pill-Border Desktop Nav on ALL Pages (Matches Homepage) */
+.hero-header .desktop-nav,
+.hero-header.is-inner .desktop-nav {
+  border-radius: var(--radius-pill);
+  background: rgba(7, 64, 50, 0.04);
+  border: 1px solid rgba(7, 64, 50, 0.1);
+  padding: 4px;
+  gap: 2px;
+}
+.hero-header .desktop-nav a,
+.hero-header.is-inner .desktop-nav a {
+  border-radius: var(--radius-pill);
+  color: var(--emerald-900);
+}
+.hero-header .desktop-nav a:hover,
+.hero-header .desktop-nav a.active,
+.hero-header.is-inner .desktop-nav a:hover,
+.hero-header.is-inner .desktop-nav a.active {
+  background: var(--saffron-soft);
+  color: var(--saffron);
+}
+.hero-header .desktop-nav a.admin-nav,
+.hero-header.is-inner .desktop-nav a.admin-nav {
+  color: var(--saffron);
+  border: 0;
+  font-weight: 700;
+}
