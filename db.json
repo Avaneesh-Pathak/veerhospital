@@ -88,6 +88,18 @@
         "title": "Accessible, Honest Pricing",
         "description": "Dedicated to making dependable multi-speciality healthcare affordable for every family in the region.",
         "icon": "wallet"
+      },
+      {
+        "id": "why-5",
+        "title": "24/7 Emergency & Critical Care",
+        "description": "Round-the-clock emergency response, continuous vital monitoring, and coordinated ICU support when every minute counts.",
+        "icon": "check"
+      },
+      {
+        "id": "why-6",
+        "title": "Clean & Comfortable Inpatient Care",
+        "description": "Private AC rooms, semi-private rooms, and general wards maintained with strict hygiene and attentive bedside nursing.",
+        "icon": "shield"
       }
     ],
     "timeline": [

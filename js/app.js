@@ -538,6 +538,19 @@
   }
 
   function renderAbout(db) {
+    const aboutPillars = document.getElementById('about-pillars');
+    if (aboutPillars && Array.isArray(db.homepage?.whyChooseItems)) {
+      aboutPillars.innerHTML = db.homepage.whyChooseItems
+        .map(
+          (p) => `
+          <div class="pillar-card">
+            <span class="pillar-icon">${ICONS[p.icon] || ICONS.shield}</span>
+            <h3>${esc(p.title)}</h3>
+            <p>${esc(p.description)}</p>
+          </div>`
+        )
+        .join('');
+    }
     const galEl = document.getElementById('about-gallery');
     if (!galEl) return;
     galEl.innerHTML = db.gallery
