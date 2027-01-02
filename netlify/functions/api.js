@@ -292,7 +292,9 @@ exports.handler = async (event) => {
       const { inquiries, applications, ...publicDb } = db;
       void inquiries;
       void applications;
-      return jsonResp(200, publicDb);
+      return jsonResp(200, publicDb, {
+        'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
+      });
     }
 
     if (route === '/api/contact' && method === 'POST') {

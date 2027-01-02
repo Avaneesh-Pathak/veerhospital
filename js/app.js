@@ -94,13 +94,13 @@
     const isStaticNetlify = /\.netlify\.app$/i.test(window.location.hostname);
     if (!isStaticNetlify) {
       try {
-        const res = await fetch('/api/data', { cache: 'no-store' });
+        const res = await fetch('/api/data');
         if (res.ok) return await res.json();
       } catch {
         // Fallback to direct db.json for static previews
       }
     }
-    const res = await fetch('./db.json', { cache: 'no-store' });
+    const res = await fetch('./db.json');
     if (!res.ok) throw new Error('Unable to load hospital data');
     return await res.json();
   }

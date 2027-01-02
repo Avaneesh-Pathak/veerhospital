@@ -138,33 +138,48 @@ function getClientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
+// In-memory caches to handle traffic spikes with minimal disk I/O
+let dbCache = { data: null, mtimeMs: 0 };
+const staticCache = new Map();
+
 function readDb() {
+  const sourcePath = fs.existsSync(DB_PATH) ? DB_PATH : SEED_DB_PATH;
   if (IS_VERCEL && !fs.existsSync(DB_PATH) && fs.existsSync(SEED_DB_PATH)) {
     try {
       fs.copyFileSync(SEED_DB_PATH, DB_PATH);
     } catch {
       // Fall back to reading seed DB directly
-      const raw = fs.readFileSync(SEED_DB_PATH, 'utf8');
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.applications)) parsed.applications = [];
-      if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
-      if (!Array.isArray(parsed.gallery)) parsed.gallery = [];
-      return parsed;
     }
   }
-  const sourcePath = fs.existsSync(DB_PATH) ? DB_PATH : SEED_DB_PATH;
-  const raw = fs.readFileSync(sourcePath, 'utf8');
-  const parsed = JSON.parse(raw);
-  if (!Array.isArray(parsed.applications)) parsed.applications = [];
-  if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
-  if (!Array.isArray(parsed.gallery)) parsed.gallery = [];
-  return parsed;
+  const activePath = fs.existsSync(DB_PATH) ? DB_PATH : sourcePath;
+  try {
+    const st = fs.statSync(activePath);
+    if (dbCache.data && dbCache.mtimeMs === st.mtimeMs) {
+      return dbCache.data;
+    }
+    const raw = fs.readFileSync(activePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.applications)) parsed.applications = [];
+    if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
+    if (!Array.isArray(parsed.gallery)) parsed.gallery = [];
+    dbCache = { data: parsed, mtimeMs: st.mtimeMs };
+    return parsed;
+  } catch (err) {
+    if (dbCache.data) return dbCache.data;
+    throw err;
+  }
 }
 
 function writeDb(data) {
   const tmp = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   fs.renameSync(tmp, DB_PATH);
+  try {
+    const st = fs.statSync(DB_PATH);
+    dbCache = { data, mtimeMs: st.mtimeMs };
+  } catch {
+    dbCache = { data: null, mtimeMs: 0 };
+  }
 }
 
 function sendJson(req, res, status, payload, extraHeaders = {}) {
@@ -443,13 +458,15 @@ async function handleApi(req, res, url) {
     }
   }
 
-  // Public data endpoint (omits private inquiries & career applications)
+  // Public data endpoint (omits private inquiries & career applications, CDN-cacheable)
   if (pathname === '/api/data' && req.method === 'GET') {
     const db = readDb();
     const { inquiries, applications, ...publicDb } = db;
     void inquiries;
     void applications;
-    return sendJson(req, res, 200, publicDb);
+    return sendJson(req, res, 200, publicDb, {
+      'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
+    });
   }
 
   // Contact form submission
@@ -889,8 +906,15 @@ function serveStatic(req, res, url) {
 
   const acceptEnc = String(req.headers['accept-encoding'] || '');
   if (COMPRESSIBLE_EXTS.has(ext) && /\bgzip\b/.test(acceptEnc) && stat.size > 1024) {
-    const data = fs.readFileSync(filePath);
-    const gz = zlib.gzipSync(data);
+    const cached = staticCache.get(filePath);
+    let gz;
+    if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+      gz = cached.gz;
+    } else {
+      gz = zlib.gzipSync(fs.readFileSync(filePath));
+      if (staticCache.size > 64) staticCache.clear();
+      staticCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, gz });
+    }
     res.writeHead(200, {
       ...baseHeaders,
       'Content-Encoding': 'gzip',
@@ -921,6 +945,18 @@ const server = http.createServer(async (req, res) => {
       res.end();
     }
   }
+});
+
+// Protect process against Slowloris / hanging sockets & unexpected errors
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+server.requestTimeout = 30_000;
+
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection:', err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
 });
 
 server.listen(PORT, () => {
