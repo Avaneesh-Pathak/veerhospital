@@ -281,6 +281,20 @@
             </div>
           </div>
         </footer>
+        <nav class="mobile-action-bar" aria-label="Quick hospital actions">
+          <a href="${phoneHref(h.emergencyPhone)}" class="mobile-action-item is-emergency">
+            ${ICONS.activity}<span>Emergency</span>
+          </a>
+          <a href="doctors.html" class="mobile-action-item">
+            ${ICONS.shield}<span>Doctors</span>
+          </a>
+          <a href="services.html" class="mobile-action-item">
+            ${ICONS.search}<span>Services</span>
+          </a>
+          <a href="contact.html" class="mobile-action-item is-primary">
+            ${ICONS.check}<span>Book</span>
+          </a>
+        </nav>
       `;
     }
   }
@@ -386,6 +400,29 @@
 
   function renderHome(db) {
     const { hospital, homepage, departments, services, articles, testimonials } = db;
+    const heroForm = document.getElementById('hero-search-form');
+    const heroInput = document.getElementById('hero-search-input');
+    if (heroForm && heroInput) {
+      heroForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = heroInput.value.trim();
+        if (!q) {
+          window.location.href = 'services.html';
+          return;
+        }
+        const lower = q.toLowerCase();
+        const isDocQuery =
+          lower.startsWith('dr') ||
+          (db.doctors || []).some(
+            (d) =>
+              d.published &&
+              (d.name.toLowerCase().includes(lower) || d.specialty.toLowerCase().includes(lower))
+          );
+        window.location.href = isDocQuery
+          ? `doctors.html?q=${encodeURIComponent(q)}`
+          : `services.html?q=${encodeURIComponent(q)}`;
+      });
+    }
     const statsEl = document.getElementById('hero-stats');
     if (statsEl) {
       statsEl.innerHTML = homepage.stats
@@ -531,7 +568,8 @@
     const services = db.services.filter((s) => s.published);
     const params = new URLSearchParams(window.location.search);
     let activeDept = params.get('department') || 'all';
-    let query = '';
+    let query = params.get('q') || '';
+    if (query && search) search.value = query;
 
     function drawChips() {
       chips.innerHTML = `
@@ -683,7 +721,8 @@
     const doctors = db.doctors.filter((d) => d.published);
     const specs = ['All', ...Array.from(new Set(doctors.map((d) => d.specialty))).sort()];
     let activeSpec = 'All';
-    let query = '';
+    let query = new URLSearchParams(window.location.search).get('q') || '';
+    if (query && search) search.value = query;
 
     function drawChips() {
       chips.innerHTML = specs

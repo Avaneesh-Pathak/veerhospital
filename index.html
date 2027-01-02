@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -66,12 +66,32 @@
             <p class="hero-subtitle">
               A multi-speciality healthcare institution serving Uklana Mandi, Hisar and surrounding communities with modern diagnostics, critical care, and compassion since 1971.
             </p>
+            <!-- Intent-Driven Quick Search (Mayo Clinic / Cleveland Clinic pattern) -->
+            <form class="hero-search-form" id="hero-search-form" role="search" aria-label="Search doctors, facilities, or tests">
+              <label for="hero-search-input" class="sr-only">Search doctors, departments, or diagnostic tests</label>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="hero-search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                id="hero-search-input"
+                type="search"
+                autocomplete="off"
+                placeholder="Search doctors, lab tests, X-Ray, ECG, ICU…"
+              />
+              <button type="submit" class="btn btn-forest btn-sm">Search</button>
+            </form>
+            <div class="hero-quick-chips" aria-label="Popular searches">
+              <span class="hero-chip-label">Popular:</span>
+              <a href="services.html?q=ICU">6-Bed ICU</a>
+              <a href="services.html?q=X-Ray">Digital X-Ray</a>
+              <a href="services.html?q=Laboratory">Automated Lab</a>
+              <a href="services.html?q=ECG">ECG</a>
+              <a href="services.html?q=Spirometry">Spirometry</a>
+            </div>
             <div class="hero-actions">
               <a href="contact.html" class="btn btn-gold btn-lg">
-                <span>Request an Appointment</span>
+                <span>Book an Appointment</span>
               </a>
-              <a href="services.html" class="hero-link">
-                <span>Explore facilities &amp; services</span> →
+              <a href="doctors.html" class="btn btn-outline btn-lg">
+                <span>Find a Doctor</span>
               </a>
             </div>
           </div>
@@ -212,6 +232,78 @@
             <a href="services.html" class="section-link">All facilities →</a>
           </div>
           <div id="home-services" class="grid-3 reveal"></div>
+        </div>
+      </section>
+
+      <!-- 6b. Preventive Health Checkup Packages (Apollo / Fortis card pattern) -->
+      <section id="checkups" class="section">
+        <div class="container">
+          <div class="section-header section-header-row">
+            <div>
+              <p class="section-eyebrow">Preventive Care</p>
+              <h2 class="section-title">Health Checkup <em>Packages</em></h2>
+              <p class="section-subtitle">
+                Transparent, physician-guided diagnostic screenings performed inside our Fully Automated Laboratory. Contact reception for current affordable package rates.
+              </p>
+            </div>
+            <a href="tel:01693233223" class="section-link">Call 01693-233223 →</a>
+          </div>
+          <div class="packages-grid reveal">
+            <article class="package-card">
+              <span class="package-for">Essential Screening · All Adults</span>
+              <h3>Basic Wellness Check</h3>
+              <p class="package-price">Affordable Hospital Rate</p>
+              <p class="package-desc">Routine baseline screening to monitor blood health, sugar levels, and overall vitality.</p>
+              <ul class="package-list">
+                <li>Complete Blood Count (CBC)</li>
+                <li>Blood Sugar (Fasting / PP)</li>
+                <li>Routine Urine Examination</li>
+                <li>Physician Consultation Review</li>
+              </ul>
+              <details class="package-details">
+                <summary>View preparation tips</summary>
+                <p>8–10 hours fasting recommended before morning sample collection. Plain water is permitted.</p>
+              </details>
+              <a href="contact.html" class="btn btn-outline package-cta">Inquire &amp; Book</a>
+            </article>
+
+            <article class="package-card is-featured">
+              <span class="package-badge">Most Requested</span>
+              <span class="package-for">Comprehensive · Ages 30+</span>
+              <h3>Full Body &amp; Cardiac Check</h3>
+              <p class="package-price">Affordable Hospital Rate</p>
+              <p class="package-desc">Combined pathology, heart rhythm, and imaging assessment for proactive family health.</p>
+              <ul class="package-list">
+                <li>CBC, Lipid &amp; Thyroid Profile</li>
+                <li>Liver &amp; Kidney Function Panels</li>
+                <li>12-Lead Resting ECG</li>
+                <li>Chest Digital X-Ray (if advised)</li>
+              </ul>
+              <details class="package-details">
+                <summary>View preparation tips</summary>
+                <p>10–12 hours fasting required for accurate lipid and glucose testing. Bring previous reports.</p>
+              </details>
+              <a href="contact.html" class="btn btn-gold package-cta">Book This Checkup</a>
+            </article>
+
+            <article class="package-card">
+              <span class="package-for">Targeted Care · Chronic &amp; Senior</span>
+              <h3>Respiratory &amp; Senior Panel</h3>
+              <p class="package-price">Affordable Hospital Rate</p>
+              <p class="package-desc">Focused lung, metabolic, and cardiac monitoring designed for senior citizens and asthma care.</p>
+              <ul class="package-list">
+                <li>Spirometry (Lung Function Test)</li>
+                <li>Blood Sugar &amp; Lipid Panel</li>
+                <li>ECG Cardiac Rhythm Check</li>
+                <li>Follow-up Specialist Review</li>
+              </ul>
+              <details class="package-details">
+                <summary>View preparation tips</summary>
+                <p>Avoid heavy meals 2 hours before spirometry. Inform our physician about current inhalers.</p>
+              </details>
+              <a href="contact.html" class="btn btn-outline package-cta">Inquire &amp; Book</a>
+            </article>
+          </div>
         </div>
       </section>
 
