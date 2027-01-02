@@ -4919,3 +4919,45 @@ textarea:focus-visible {
     bottom: 78px;
   }
 }
+
+
+/* High-Contrast Deep Emerald Quick Care Card on Solid White Hero */
+.hero-glass-card {
+  background: linear-gradient(155deg, #062b22 0%, #074032 62%, #0b5d49 100%);
+  border: 1px solid rgba(6, 43, 34, 0.35);
+  border-top: 4px solid var(--saffron-rich);
+  box-shadow: 0 28px 64px -26px rgba(6, 43, 34, 0.48), 0 6px 20px -8px rgba(184, 74, 0, 0.22);
+  color: #ffffff;
+}
+.hero-glass-badge {
+  background: rgba(212, 93, 0, 0.26);
+  border-color: rgba(255, 186, 120, 0.45);
+  color: #ffe0bd;
+}
+.hero-glass-card h2 {
+  color: #ffffff;
+}
+.hero-glass-card p {
+  color: rgba(235, 246, 242, 0.86);
+}
+.hero-glass-list li {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hero-glass-list span {
+  color: rgba(226, 242, 236, 0.82);
+}
+.hero-glass-list strong {
+  color: #ffd3a3;
+}
+.hero-glass-card .btn-gold {
+  background: var(--saffron-rich);
+  border-color: var(--saffron-rich);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -10px rgba(212, 93, 0, 0.65);
+}
+.hero-glass-card .btn-gold:hover {
+  background: var(--saffron-hover);
+  border-color: var(--saffron-hover);
+  color: #ffffff;
+}
