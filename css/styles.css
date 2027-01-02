@@ -4415,3 +4415,266 @@ textarea:focus-visible {
     display: none;
   }
 }
+
+
+/* ============================================================================
+   PREMIUM MULTISPECIALITY HOSPITAL DESIGN SYSTEM POLISH (V2)
+   Architectural whitespace · Crisp editorial hierarchy · Logo saffron warmth
+   ============================================================================ */
+
+/* Crisp Sticky White Navbar with Subtle Saffron Accent Line */
+.hero-header,
+.hero-header.is-inner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(184, 74, 0, 0.16);
+  box-shadow: 0 4px 24px -18px rgba(6, 43, 34, 0.18);
+}
+
+/* Signature Solid White Hero — Architectural Grid Balance */
+.hero {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(7, 64, 50, 0.08);
+}
+.hero-grid {
+  padding: clamp(52px, 7vw, 96px) 0 clamp(44px, 5vw, 72px);
+  align-items: center;
+}
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.85rem, 6vw, 4.9rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.03;
+  max-width: 12.5ch;
+  color: var(--emerald-900);
+}
+.hero-title .accent {
+  font-style: italic;
+  color: var(--saffron-rich);
+}
+.hero-subtitle {
+  margin-top: 22px;
+  font-size: clamp(1.02rem, 1.4vw, 1.16rem);
+  line-height: 1.68;
+  max-width: 52ch;
+  color: var(--ink-secondary);
+}
+.hero-actions {
+  margin-top: 32px;
+  gap: 18px;
+}
+.hero-actions .btn-gold {
+  padding: 14px 28px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.hero-glass-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(7, 64, 50, 0.11);
+  border-top: 4px solid var(--saffron-rich);
+  padding: clamp(26px, 3.2vw, 34px);
+  box-shadow: 0 28px 64px -30px rgba(6, 43, 34, 0.24), 0 4px 14px -4px rgba(184, 74, 0, 0.08);
+}
+.hero-glass-card h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--emerald-900);
+  margin: 14px 0 8px;
+}
+.hero-glass-list {
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+.hero-glass-list li {
+  background: var(--ivory);
+  border: 1px solid rgba(184, 74, 0, 0.12);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+.hero-glass-card .btn-gold {
+  background: var(--emerald-800);
+  border-color: var(--emerald-800);
+  box-shadow: 0 12px 26px -12px rgba(6, 43, 34, 0.55);
+}
+.hero-glass-card .btn-gold:hover {
+  background: var(--saffron-rich);
+  border-color: var(--saffron-rich);
+}
+
+/* Crisp Architectural Stats Bar */
+.hero-stats-bar {
+  background: #fdfbf7;
+  border-top: 1px solid rgba(184, 74, 0, 0.16);
+}
+.hero-stat {
+  padding: 22px 16px;
+}
+.hero-stat-value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+  color: var(--saffron-rich);
+  line-height: 1.1;
+}
+.hero-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--emerald-900);
+  opacity: 0.78;
+}
+
+/* Section Rhythm & Warm Hairline Dividers */
+.section {
+  padding: clamp(64px, 8vw, 104px) 0;
+}
+.section-ivory {
+  background: #faf7f2;
+}
+.section-cream {
+  background: #f5efe6;
+}
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.05rem, 3.8vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--emerald-900);
+}
+
+/* Elevated Uniform Cards with Smooth Image Zoom & Saffron Hover Accent */
+.surface-card,
+.pillar-card,
+.job-card,
+.info-card {
+  border-radius: 20px;
+  border: 1px solid rgba(7, 64, 50, 0.09);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(6, 43, 34, 0.03), 0 18px 42px -28px rgba(6, 43, 34, 0.2);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+.surface-card:hover,
+.pillar-card:hover,
+.job-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(184, 74, 0, 0.34);
+  box-shadow: 0 8px 20px -6px rgba(6, 43, 34, 0.08), 0 28px 58px -28px rgba(184, 74, 0, 0.22);
+}
+.card-media {
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: var(--mint-50);
+}
+.card-media img {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.surface-card:hover .card-media img {
+  transform: scale(1.045);
+}
+.card-badge {
+  background: rgba(6, 43, 34, 0.88);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.card-foot {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* Pillar Cards with Rich Saffron Icon Containers */
+.pillar-card {
+  padding: 28px 24px;
+  border-top: 3px solid rgba(184, 74, 0, 0.18);
+}
+.pillar-card:hover {
+  border-top-color: var(--saffron-rich);
+}
+.pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--saffron-soft);
+  color: var(--saffron-rich);
+  border: 1px solid rgba(184, 74, 0, 0.2);
+  margin-bottom: 16px;
+}
+.pillar-card h3 {
+  font-size: 1.08rem;
+  color: var(--emerald-900);
+  margin: 0 0 8px;
+}
+.pillar-card p {
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* Refined Vertical Timeline with Saffron Markers */
+.timeline {
+  border-left: 2px solid rgba(184, 74, 0, 0.3);
+  padding-left: 22px;
+}
+.timeline-item {
+  position: relative;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--saffron-rich);
+  border: 3px solid #faf7f2;
+  box-shadow: 0 0 0 2px rgba(184, 74, 0, 0.28);
+}
+
+/* Emblem & Campus Frames */
+.emblem-frame,
+.campus-frame,
+.founder-card {
+  border-radius: 24px;
+  border: 1px solid rgba(184, 74, 0, 0.2);
+  box-shadow: 0 26px 60px -30px rgba(6, 43, 34, 0.25);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Crisp Smooth Reduced-Motion Discipline */
+@media (prefers-reduced-motion: reduce) {
+  .surface-card,
+  .pillar-card,
+  .job-card,
+  .card-media img {
+    transition: none;
+  }
+  .surface-card:hover,
+  .pillar-card:hover,
+  .job-card:hover,
+  .surface-card:hover .card-media img {
+    transform: none;
+  }
+}
