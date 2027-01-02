@@ -5259,3 +5259,158 @@ textarea:focus-visible {
   color: var(--success);
   font-weight: 600;
 }
+
+
+/* ============================================================================
+   FLOATING ANIMATIONS, SCROLL PROGRESS BAR & GESTURE ZOOM (GPU-Composited)
+   Strictly respects prefers-reduced-motion: reduce
+   ============================================================================ */
+
+/* Top Scroll Progress Indicator (rich logo saffron) */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--emerald-700) 0%, var(--saffron-rich) 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 120;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Gentle Floating Keyframes */
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes floatEmblem {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.015); }
+}
+
+.hero-glass-card {
+  animation: floatGentle 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-glass-card:hover,
+.hero-glass-card:focus-within {
+  animation-play-state: paused;
+}
+
+.emblem-frame-inner img {
+  animation: floatEmblem 7s ease-in-out infinite;
+  will-change: transform;
+}
+.emblem-frame:hover .emblem-frame-inner img {
+  animation-play-state: paused;
+  transform: scale(1.06);
+}
+
+/* Enhanced Scroll Reveal with Smooth Lift + Scale */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Gesture Zoom on Campus, Founder, Emblem, Gallery & Card Images */
+.campus-frame img,
+.founder-card img,
+.emblem-frame-inner img,
+.detail-hero-img {
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.campus-frame:hover img,
+.campus-frame:active img,
+.founder-card:hover img,
+.founder-card:active img,
+.detail-hero-img:hover {
+  transform: scale(1.055);
+}
+
+.surface-card,
+.package-card,
+.pillar-card,
+.job-card {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease,
+    border-color 220ms ease;
+}
+.surface-card:hover,
+.package-card:hover,
+.pillar-card:hover,
+.job-card:hover {
+  transform: translateY(-5px) scale(1.015);
+}
+.surface-card:active,
+.package-card:active,
+.pillar-card:active,
+.job-card:active {
+  transform: translateY(-2px) scale(0.995);
+}
+.pillar-card:hover .pillar-icon {
+  transform: scale(1.1) translateY(-2px);
+}
+.pillar-icon {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Progressive CSS Scroll-Driven subtle zoom for modern browsers */
+@supports (animation-timeline: view()) {
+  .campus-frame,
+  .founder-card,
+  .emblem-frame {
+    animation: scrollZoomIn linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+  @keyframes scrollZoomIn {
+    from {
+      opacity: 0.72;
+      transform: translateY(20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Strictly disable continuous & scroll animations for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  .hero-glass-card,
+  .emblem-frame-inner img,
+  .campus-frame,
+  .founder-card,
+  .emblem-frame {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .campus-frame:hover img,
+  .founder-card:hover img,
+  .emblem-frame:hover .emblem-frame-inner img,
+  .surface-card:hover,
+  .package-card:hover,
+  .pillar-card:hover,
+  .job-card:hover {
+    transform: none !important;
+  }
+  .scroll-progress-bar {
+    display: none;
+  }
+}

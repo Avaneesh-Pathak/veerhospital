@@ -1353,10 +1353,38 @@
   }
 
   function setupScrollReveals() {
-    const items = document.querySelectorAll('.reveal');
-    if (!items.length) return;
     const reduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Top saffron scroll progress bar (GPU scaleX only, passive listener)
+    if (!reduced && !document.querySelector('.scroll-progress-bar')) {
+      const bar = document.createElement('div');
+      bar.className = 'scroll-progress-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(bar);
+      let ticking = false;
+      const updateBar = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar.style.transform = `scaleX(${pct})`;
+        ticking = false;
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateBar);
+          }
+        },
+        { passive: true }
+      );
+      updateBar();
+    }
+
+    const items = document.querySelectorAll('.reveal');
+    if (!items.length) return;
     if (reduced || !('IntersectionObserver' in window)) {
       items.forEach((el) => el.classList.add('is-visible'));
       return;
@@ -1370,7 +1398,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
     items.forEach((el) => io.observe(el));
   }
