@@ -5013,3 +5013,203 @@ textarea:focus-visible {
   border: 0;
   font-weight: 700;
 }
+
+
+/* ============================================================================
+   ANIMATED CONTACT FORM UI/UX (Dribbble-inspired card-to-state transition)
+   ============================================================================ */
+.contact-card {
+  position: relative;
+  border-top: 4px solid var(--saffron-rich);
+  padding: clamp(26px, 3.5vw, 38px);
+}
+.contact-card-head {
+  margin-bottom: 18px;
+}
+
+/* Quick Topic Chips */
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.topic-chip {
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(184, 74, 0, 0.22);
+  background: var(--saffron-soft);
+  color: var(--saffron);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.topic-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--saffron-rich);
+}
+.topic-chip.active {
+  background: var(--saffron-rich);
+  border-color: var(--saffron-rich);
+  color: #fff;
+}
+
+.field-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.char-counter {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth Animated Submit Button + Spinner */
+.contact-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+}
+.contact-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 26px;
+  border-radius: var(--radius-pill);
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.contact-submit-btn:hover:not(:disabled) .btn-arrow {
+  transform: translateX(4px);
+}
+.btn-arrow {
+  transition: transform 180ms ease;
+}
+.btn-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  animation: btnSpin 700ms linear infinite;
+}
+.contact-submit-btn.is-loading .btn-spinner {
+  display: inline-block;
+}
+.contact-submit-btn.is-loading .btn-arrow {
+  display: none;
+}
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+.submit-note {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Validation Error Shake */
+.contact-card.is-shaking {
+  animation: formShake 360ms ease;
+}
+@keyframes formShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  88% { transform: translateX(3px); }
+}
+
+/* Dedicated Animated Success Confirmation Card */
+.contact-success-card {
+  text-align: center;
+  padding: 36px 20px;
+}
+.contact-success-card.is-entered {
+  animation: successCardIn 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes successCardIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.success-badge-ring {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(4, 120, 87, 0.16) 0%, rgba(212, 93, 0, 0.1) 60%, transparent 72%);
+}
+.success-circle {
+  stroke: var(--success);
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+}
+.success-check {
+  stroke: var(--success);
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+}
+.contact-success-card.is-entered .success-circle {
+  animation: drawCircle 520ms ease-out forwards;
+}
+.contact-success-card.is-entered .success-check {
+  animation: drawCheck 380ms 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes drawCircle {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes drawCheck {
+  to { stroke-dashoffset: 0; }
+}
+.success-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--emerald-900);
+}
+.success-desc {
+  max-width: 420px;
+  margin: 10px auto 0;
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
+}
+.success-ref {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--saffron-soft);
+  border: 1px solid rgba(184, 74, 0, 0.25);
+  color: var(--saffron);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-card.is-shaking,
+  .contact-success-card.is-entered,
+  .contact-success-card.is-entered .success-circle,
+  .contact-success-card.is-entered .success-check,
+  .btn-spinner {
+    animation: none !important;
+  }
+  .success-circle,
+  .success-check {
+    stroke-dashoffset: 0;
+  }
+}

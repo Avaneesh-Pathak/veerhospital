@@ -39,48 +39,87 @@
         <div class="container split-grid split-grid-contact">
           <div id="contact-info" class="reveal"></div>
 
-          <form id="contact-form" class="info-card reveal" novalidate>
-            <h2 style="margin:0;font-size:1.55rem;color:var(--emerald-800)">Send an Inquiry</h2>
-            <p style="margin:6px 0 20px;font-size:0.88rem;color:var(--ink-muted)">
-              Please do not submit confidential medical records through this general contact form.
-            </p>
-
-            <div id="contact-summary" class="alert alert-error" role="alert" tabindex="-1" hidden></div>
-            <div id="contact-success" class="alert alert-success" role="status" hidden></div>
-
-            <div class="form-grid form-grid-2">
-              <div class="field">
-                <label for="field-fullName">Full Name *</label>
-                <input id="field-fullName" name="fullName" type="text" required autocomplete="name" aria-describedby="err-fullName" placeholder="Your full name" />
-                <p id="err-fullName" class="field-error" hidden></p>
+          <form id="contact-form" class="info-card contact-card reveal" novalidate>
+            <div id="contact-form-inner">
+              <div class="contact-card-head">
+                <p class="section-eyebrow" style="margin-bottom:6px">Quick Inquiry</p>
+                <h2 style="margin:0;font-size:1.65rem;color:var(--emerald-900);font-family:var(--font-serif)">Send an Inquiry</h2>
+                <p style="margin:6px 0 0;font-size:0.88rem;color:var(--ink-muted)">
+                  Please do not submit confidential medical records through this general contact form.
+                </p>
               </div>
-              <div class="field">
-                <label for="field-email">Email Address *</label>
-                <input id="field-email" name="email" type="email" required autocomplete="email" aria-describedby="err-email" placeholder="you@example.com" />
-                <p id="err-email" class="field-error" hidden></p>
+
+              <!-- Quick Topic Chips (Dribbble interactive polish) -->
+              <div class="topic-chips" role="group" aria-label="Quick subject selection">
+                <button type="button" class="topic-chip" data-topic="Appointment Request">Appointment</button>
+                <button type="button" class="topic-chip" data-topic="Lab / Diagnostic Inquiry">Lab &amp; Diagnostics</button>
+                <button type="button" class="topic-chip" data-topic="ICU / Admission Information">ICU &amp; Admission</button>
+                <button type="button" class="topic-chip" data-topic="General Question">General Inquiry</button>
+              </div>
+
+              <div id="contact-summary" class="alert alert-error" role="alert" tabindex="-1" hidden></div>
+
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="field-fullName">Full Name *</label>
+                  <input id="field-fullName" name="fullName" type="text" required autocomplete="name" aria-describedby="err-fullName" placeholder="Your full name" />
+                  <p id="err-fullName" class="field-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="field-email">Email Address *</label>
+                  <input id="field-email" name="email" type="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="err-email" placeholder="you@example.com" />
+                  <p id="err-email" class="field-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="form-grid form-grid-2" style="margin-top:16px">
+                <div class="field">
+                  <label for="field-phone">Phone Number</label>
+                  <input id="field-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" />
+                </div>
+                <div class="field">
+                  <label for="field-subject">Subject *</label>
+                  <input id="field-subject" name="subject" type="text" required aria-describedby="err-subject" placeholder="Appointment or general inquiry" />
+                  <p id="err-subject" class="field-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:16px">
+                <div class="field-label-row">
+                  <label for="field-message">Message *</label>
+                  <span id="contact-char-count" class="char-counter" aria-live="off">0 / 1000</span>
+                </div>
+                <textarea id="field-message" name="message" rows="5" maxlength="1000" required aria-describedby="err-message" placeholder="How can our patient care desk assist you?"></textarea>
+                <p id="err-message" class="field-error" hidden></p>
+              </div>
+
+              <div class="contact-submit-row">
+                <button id="contact-submit" type="submit" class="btn btn-gold contact-submit-btn">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span class="btn-label">Send Inquiry</span>
+                  <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+                <span class="submit-note">Typical response within 1 business day</span>
               </div>
             </div>
 
-            <div class="form-grid form-grid-2" style="margin-top:18px">
-              <div class="field">
-                <label for="field-phone">Phone Number</label>
-                <input id="field-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" />
+            <!-- Animated Full-Card Success State (Dribbble card-to-state pattern) -->
+            <div id="contact-success-card" class="contact-success-card" role="status" aria-live="polite" hidden>
+              <div class="success-badge-ring" aria-hidden="true">
+                <svg class="success-check-svg" viewBox="0 0 64 64" width="64" height="64">
+                  <circle class="success-circle" cx="32" cy="32" r="28" fill="none" stroke-width="3.5" />
+                  <path class="success-check" d="M20 33.5l8.2 8.2L45 23" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </div>
-              <div class="field">
-                <label for="field-subject">Subject *</label>
-                <input id="field-subject" name="subject" type="text" required aria-describedby="err-subject" placeholder="Appointment or general inquiry" />
-                <p id="err-subject" class="field-error" hidden></p>
+              <h2 class="success-title">Inquiry Received!</h2>
+              <p id="contact-success-text" class="success-desc">
+                Thank you for reaching out. Our reception desk has received your message and will contact you soon.
+              </p>
+              <p id="contact-ref-badge" class="success-ref" hidden></p>
+              <div class="success-actions">
+                <button type="button" id="contact-send-another" class="btn btn-forest">Send Another Inquiry</button>
+                <a href="tel:01693233223" class="btn btn-outline">Call 01693-233223</a>
               </div>
-            </div>
-
-            <div class="field" style="margin-top:18px">
-              <label for="field-message">Message *</label>
-              <textarea id="field-message" name="message" rows="5" required aria-describedby="err-message" placeholder="How can our patient care desk assist you?"></textarea>
-              <p id="err-message" class="field-error" hidden></p>
-            </div>
-
-            <div style="margin-top:22px">
-              <button id="contact-submit" type="submit" class="btn btn-forest">Send Inquiry</button>
             </div>
           </form>
         </div>

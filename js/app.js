@@ -1209,9 +1209,45 @@
 
     const form = document.getElementById('contact-form');
     if (!form) return;
+    const formInner = document.getElementById('contact-form-inner');
     const summary = document.getElementById('contact-summary');
-    const success = document.getElementById('contact-success');
+    const successCard = document.getElementById('contact-success-card');
+    const successText = document.getElementById('contact-success-text');
+    const refBadge = document.getElementById('contact-ref-badge');
+    const sendAnotherBtn = document.getElementById('contact-send-another');
     const submitBtn = document.getElementById('contact-submit');
+    const btnLabel = submitBtn?.querySelector('.btn-label');
+    const charCount = document.getElementById('contact-char-count');
+    const msgInput = form.elements.message;
+
+    // Quick topic chips fill subject smoothly
+    form.querySelectorAll('[data-topic]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        form.querySelectorAll('[data-topic]').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        if (form.elements.subject) {
+          form.elements.subject.value = chip.getAttribute('data-topic') || '';
+          setFieldErr('subject', '');
+          form.elements.subject.focus();
+        }
+      });
+    });
+
+    // Live character counter
+    if (msgInput && charCount) {
+      msgInput.addEventListener('input', () => {
+        charCount.textContent = `${msgInput.value.length} / 1000`;
+      });
+    }
+
+    // Reset back to form view
+    sendAnotherBtn?.addEventListener('click', () => {
+      if (successCard) successCard.hidden = true;
+      if (formInner) formInner.hidden = false;
+      form.querySelectorAll('[data-topic]').forEach((c) => c.classList.remove('active'));
+      if (charCount) charCount.textContent = '0 / 1000';
+      form.elements.fullName?.focus();
+    });
 
     const rules = {
       fullName: (v) => (!v.trim() ? 'Enter your full name.' : v.trim().length < 2 ? 'Name must be at least 2 characters.' : ''),
@@ -1242,8 +1278,7 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      success.hidden = true;
-      summary.hidden = true;
+      if (summary) summary.hidden = true;
 
       const errs = [];
       Object.keys(rules).forEach((name) => {
@@ -1257,12 +1292,16 @@
           .map((er) => `<li><a href="#field-${er.name}">${esc(er.msg)}</a></li>`)
           .join('')}</ul>`;
         summary.hidden = false;
+        form.classList.remove('is-shaking');
+        void form.offsetWidth;
+        form.classList.add('is-shaking');
         summary.focus();
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending…';
+      submitBtn.classList.add('is-loading');
+      if (btnLabel) btnLabel.textContent = 'Sending Inquiry…';
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
@@ -1275,18 +1314,40 @@
             message: form.elements.message.value,
           }),
         });
-        const json = await res.json();
+        const text = await res.text();
+        let json = {};
+        try { json = text ? JSON.parse(text) : {}; } catch { json = {}; }
         if (!res.ok) throw new Error(json.error || 'Could not send inquiry.');
-        success.textContent = json.message || 'Thank you. Your inquiry has been saved.';
-        success.hidden = false;
+
+        if (successText) {
+          successText.textContent =
+            json.message || 'Thank you. Your inquiry has been received by our reception desk.';
+        }
+        if (refBadge) {
+          if (json.id) {
+            refBadge.textContent = `Reference ID: ${json.id}`;
+            refBadge.hidden = false;
+          } else {
+            refBadge.hidden = true;
+          }
+        }
         form.reset();
+        if (charCount) charCount.textContent = '0 / 1000';
+        if (formInner) formInner.hidden = true;
+        if (successCard) {
+          successCard.hidden = false;
+          successCard.classList.remove('is-entered');
+          void successCard.offsetWidth;
+          successCard.classList.add('is-entered');
+        }
       } catch (err) {
-        summary.innerHTML = `<strong>Unable to submit inquiry</strong><p style="margin:6px 0 0">${esc(err.message)}. Please try again or call our reception desk directly.</p>`;
+        summary.innerHTML = `<strong>Unable to submit inquiry</strong><p style="margin:6px 0 0">${esc(err.message)}. Please try again or call our reception desk directly at 01693-233223.</p>`;
         summary.hidden = false;
         summary.focus();
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Send Inquiry';
+        submitBtn.classList.remove('is-loading');
+        if (btnLabel) btnLabel.textContent = 'Send Inquiry';
       }
     });
   }
