@@ -4961,3 +4961,15 @@ textarea:focus-visible {
   border-color: var(--saffron-hover);
   color: #ffffff;
 }
+
+
+/* Consistent Left/Right Side Padding on Mobile & Desktop */
+.hero-grid {
+  padding-inline: clamp(20px, 4vw, 32px) !important;
+}
+@media (max-width: 640px) {
+  .container,
+  .container-narrow {
+    padding-inline: 20px !important;
+  }
+}
