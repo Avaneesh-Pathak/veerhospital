@@ -4973,3 +4973,14 @@ textarea:focus-visible {
     padding-inline: 20px !important;
   }
 }
+
+
+/* Crisp Light Saffron Contrast on Dark Emerald Banners */
+.philosophy-banner .section-eyebrow-light,
+.page-hero .section-eyebrow-light {
+  color: #ffd7aa;
+}
+.philosophy-banner .section-eyebrow-light::before,
+.page-hero .section-eyebrow-light::before {
+  background: #ff9f43;
+}
