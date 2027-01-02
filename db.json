@@ -145,8 +145,8 @@
       "id": "dept-dentistry",
       "slug": "dentistry",
       "name": "Dentistry",
-      "summary": "Complete oral healthcare, preventive hygiene, and restorative dental treatments.",
-      "description": "Gentle dental consultations covering preventive checkups, restorations, extractions, and family oral health guidance.",
+      "summary": "Complete oral healthcare, preventive hygiene, root canal therapy, and restorative dental treatments.",
+      "description": "Our Dentistry department provides gentle, hygienic, and affordable oral healthcare for children, adults, and seniors — covering preventive checkups, scaling & polishing, tooth-coloured fillings, root canal treatments, crowns & bridges, painless extractions, and gum care.",
       "image": "images/private-suite.jpg",
       "featured": true,
       "order": 3
@@ -437,6 +437,36 @@
       ],
       "appointmentUrl": "",
       "featured": false,
+      "published": true
+    },
+    {
+      "id": "svc-dentistry",
+      "slug": "dentistry-oral-care",
+      "name": "Dentistry & Oral Care",
+      "departmentSlug": "dentistry",
+      "departmentName": "Dentistry",
+      "summary": "Comprehensive, gentle, and affordable dental care for families — from preventive cleanings and fillings to root canal therapy and extractions.",
+      "description": "Veer Hospital's Dentistry department delivers modern, sterilised oral healthcare for patients of all ages. Our focus is pain-minimised, honest, and affordable treatment covering routine dental checkups, scaling and polishing, cavities, root canal therapy (RCT), crowns and bridges, denture care, paediatric dentistry, and emergency toothache relief.",
+      "image": "images/private-suite.jpg",
+      "treatments": [
+        "Dental checkups, oral screening & family preventive care",
+        "Ultrasonic scaling, polishing & gum disease treatment",
+        "Tooth-coloured composite fillings & cavity restoration",
+        "Root Canal Treatment (RCT) with digital assessment",
+        "Painless tooth extractions & minor oral surgery",
+        "Crowns, bridges, dentures & paediatric dental care"
+      ],
+      "facilities": [
+        "Dedicated, hygienic dental consultation chair & operatory",
+        "Strict autoclave sterilisation & infection-control protocols",
+        "Single-use disposable instruments where applicable",
+        "Integrated Digital X-Ray & emergency pain-relief support"
+      ],
+      "relatedDoctorSlugs": [
+        "dentistry-pathology-team"
+      ],
+      "appointmentUrl": "",
+      "featured": true,
       "published": true
     }
   ],
