@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env*
+node_modules
+server.js
+worker.js
+wrangler.toml
+package.json
+README.md
+netlify.toml
+netlify
+deploy
+design-system
+uploads
+logs
+.assetsignore

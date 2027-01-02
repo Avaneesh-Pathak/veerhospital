@@ -8,13 +8,12 @@ directory = "."
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-# Attach your Cloudflare KV namespace (for permanent Admin CRUD storage)
-# Create in Cloudflare Dashboard -> Storage & Databases -> KV, then paste its ID below
-# [[kv_namespaces]]
-# binding = "VEER_DB"
-# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+# Permanent KV storage for Admin Panel Create/Update/Delete & Inquiries
+[[kv_namespaces]]
+binding = "VEER_DB"
+id = "9094fa95ba174a0d901c6422ae461a35"
 
-# Optional: Attach a Cloudflare R2 bucket (for permanent PDF resume & doctor image storage)
+# Optional: Attach a Cloudflare R2 bucket for permanent PDF resume storage
 # [[r2_buckets]]
 # binding = "VEER_FILES"
 # bucket_name = "veerhospital-files"
