@@ -355,8 +355,19 @@
             return `
               <div class="field" ${fullStyle}>
                 <label for="ed-${f.name}">${esc(f.label)}${f.required ? ' *' : ''}</label>
-                <input id="ed-${f.name}" name="${f.name}" type="text" list="admin-image-presets" value="${esc(val)}" ${reqAttr} placeholder="images/veer-building.jpg or https://..." />
-                <span class="hint" style="font-size:0.78rem;color:var(--ink-muted)">Pick a built-in hospital photo from the dropdown or paste any HTTPS image URL.</span>
+                <div class="admin-image-control">
+                  <img id="ed-preview-${f.name}" src="${esc(val || 'images/veer-logo.jpg')}" alt="" class="admin-img-preview" ${val ? '' : 'style="opacity:0.4"'} />
+                  <div class="admin-image-inputs">
+                    <input id="ed-${f.name}" name="${f.name}" type="text" list="admin-image-presets" value="${esc(val)}" ${reqAttr} placeholder="images/doctor-arjun.jpg or upload below" />
+                    <div class="admin-upload-row">
+                      <label class="btn btn-outline btn-sm admin-upload-btn" for="ed-file-${f.name}">
+                        Upload Image (PNG / JPG / WebP)
+                      </label>
+                      <input id="ed-file-${f.name}" data-img-upload="${f.name}" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="sr-only" />
+                      <span id="ed-upload-msg-${f.name}" class="admin-upload-msg" aria-live="polite">Max 5 MB · PNG, JPG, JPEG, WebP only</span>
+                    </div>
+                  </div>
+                </div>
               </div>`;
           }
           return `
@@ -368,6 +379,62 @@
         .join('');
 
     editorDialog.showModal();
+
+    // Wire direct image upload & live preview for every image field
+    editorFields.querySelectorAll('[data-img-upload]').forEach((fileInput) => {
+      const targetName = fileInput.getAttribute('data-img-upload');
+      const urlInput = document.getElementById(`ed-${targetName}`);
+      const preview = document.getElementById(`ed-preview-${targetName}`);
+      const msgEl = document.getElementById(`ed-upload-msg-${targetName}`);
+
+      urlInput?.addEventListener('input', () => {
+        if (preview && urlInput.value.trim()) {
+          preview.src = urlInput.value.trim();
+          preview.style.opacity = '1';
+        }
+      });
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        const okExt = /\.(png|jpe?g|webp)$/i.test(file.name);
+        const okMime = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(file.type);
+        if (!okExt || (file.type && !okMime)) {
+          msgEl.textContent = 'Invalid file! Only PNG, JPG, JPEG, or WebP images are allowed.';
+          msgEl.className = 'admin-upload-msg is-error';
+          fileInput.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          msgEl.textContent = `File too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Maximum is 5 MB.`;
+          msgEl.className = 'admin-upload-msg is-error';
+          fileInput.value = '';
+          return;
+        }
+
+        msgEl.textContent = 'Uploading image…';
+        msgEl.className = 'admin-upload-msg';
+        const fd = new FormData();
+        fd.append('image', file);
+        try {
+          const res = await fetch('/api/admin/upload-image', { method: 'POST', body: fd });
+          const json = await readJsonSafe(res);
+          if (!res.ok) throw new Error(json.error || 'Image upload failed.');
+          if (urlInput) urlInput.value = json.url;
+          if (preview) {
+            preview.src = json.url;
+            preview.style.opacity = '1';
+          }
+          msgEl.textContent = `Uploaded ${file.name} (${fmtBytes(file.size)}) — click Save to apply.`;
+          msgEl.className = 'admin-upload-msg is-success';
+        } catch (err) {
+          msgEl.textContent = err.message;
+          msgEl.className = 'admin-upload-msg is-error';
+        } finally {
+          fileInput.value = '';
+        }
+      });
+    });
   }
 
   editorForm?.addEventListener('submit', async (e) => {

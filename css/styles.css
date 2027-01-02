@@ -5213,3 +5213,49 @@ textarea:focus-visible {
     stroke-dashoffset: 0;
   }
 }
+
+
+/* Admin Direct Image Upload Control */
+.admin-image-control {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.admin-img-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: var(--porcelain);
+  flex-shrink: 0;
+}
+.admin-image-inputs {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-upload-btn {
+  cursor: pointer;
+}
+.admin-upload-msg {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.admin-upload-msg.is-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.admin-upload-msg.is-success {
+  color: var(--success);
+  font-weight: 600;
+}

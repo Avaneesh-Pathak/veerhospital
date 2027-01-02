@@ -14,9 +14,13 @@ const DB_PATH = IS_VERCEL ? path.join(os.tmpdir(), 'veer-hospital-db.json') : SE
 const UPLOADS_DIR = IS_VERCEL
   ? path.join(os.tmpdir(), 'veer-hospital-uploads', 'resumes')
   : path.join(ROOT, 'uploads', 'resumes');
+const IMAGES_UPLOAD_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), 'veer-hospital-uploads', 'images')
+  : path.join(ROOT, 'images', 'uploads');
 const PORT = Number(process.env.PORT || 3000);
 const COOKIE_NAME = 'veer_admin_session';
 const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 // Ensure private resume directory exists safely (never crash on read-only FS)
 function ensureDir(dir) {
@@ -29,6 +33,7 @@ function ensureDir(dir) {
   }
 }
 ensureDir(UPLOADS_DIR);
+ensureDir(IMAGES_UPLOAD_DIR);
 
 // Load simple .env.local / .env values without external dependencies
 for (const envFile of ['.env.local', '.env']) {
@@ -407,6 +412,42 @@ function isPdfBuffer(buf) {
   );
 }
 
+// Strict magic-byte detection for PNG, JPG/JPEG, and WebP images only
+function detectAllowedImageExt(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return '.png';
+  }
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return '.jpg';
+  }
+  // WebP: RIFF....WEBP
+  if (
+    buf[0] === 0x52 &&
+    buf[1] === 0x49 &&
+    buf[2] === 0x46 &&
+    buf[3] === 0x46 &&
+    buf[8] === 0x57 &&
+    buf[9] === 0x45 &&
+    buf[10] === 0x42 &&
+    buf[11] === 0x50
+  ) {
+    return '.webp';
+  }
+  return null;
+}
+
 function safeDeleteResume(storedFile) {
   if (!storedFile || !/^[a-zA-Z0-9-]+\.pdf$/.test(storedFile)) return;
   const full = path.join(UPLOADS_DIR, storedFile);
@@ -588,6 +629,7 @@ async function handleApi(req, res, url) {
 
     const storedFile = `${crypto.randomUUID()}.pdf`;
     ensureDir(UPLOADS_DIR);
+ensureDir(IMAGES_UPLOAD_DIR);
     const dest = path.join(UPLOADS_DIR, storedFile);
     fs.writeFileSync(dest, resume.data);
 
@@ -696,6 +738,71 @@ async function handleApi(req, res, url) {
         }
       );
     }
+  }
+
+  // Protected Admin Image Upload (PNG, JPG, JPEG, WebP only, <= 5 MB)
+  if (pathname === '/api/admin/upload-image' && req.method === 'POST') {
+    const session = getSession(req);
+    if (!session) return sendJson(req, res, 401, { error: 'Unauthorized. Please sign in.' });
+
+    const ct = String(req.headers['content-type'] || '');
+    if (!ct.toLowerCase().startsWith('multipart/form-data')) {
+      return sendJson(req, res, 400, { error: 'Please upload an image using multipart form data.' });
+    }
+
+    let raw;
+    try {
+      raw = await readRawBody(req, MAX_IMAGE_BYTES + 256 * 1024);
+    } catch (err) {
+      if (err.message === 'PAYLOAD_TOO_LARGE') {
+        return sendJson(req, res, 413, { error: 'Image must be 5 MB or smaller.' });
+      }
+      return sendJson(req, res, 400, { error: 'Could not read image upload.' });
+    }
+
+    let parsed;
+    try {
+      parsed = parseMultipart(raw, ct);
+    } catch (err) {
+      return sendJson(req, res, 400, { error: err.message });
+    }
+
+    const file = parsed.files.image;
+    if (!file || !file.data || file.data.length === 0) {
+      return sendJson(req, res, 400, { error: 'Please select an image file to upload.' });
+    }
+    if (file.data.length > MAX_IMAGE_BYTES) {
+      return sendJson(req, res, 413, { error: 'Image size must be 5 MB or smaller.' });
+    }
+    if (!/\.(png|jpe?g|webp)$/i.test(file.filename)) {
+      return sendJson(req, res, 400, { error: 'Only PNG, JPG, JPEG, or WebP images are allowed.' });
+    }
+    const allowedMimes = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'application/octet-stream', '']);
+    if (!allowedMimes.has(file.contentType)) {
+      return sendJson(req, res, 400, { error: 'Invalid image file type. Only PNG, JPG, JPEG, or WebP allowed.' });
+    }
+    const detectedExt = detectAllowedImageExt(file.data);
+    if (!detectedExt) {
+      return sendJson(req, res, 400, { error: 'The uploaded file is not a valid PNG, JPG, JPEG, or WebP image.' });
+    }
+
+    if (IS_VERCEL) {
+      const mime = detectedExt === '.png' ? 'image/png' : detectedExt === '.webp' ? 'image/webp' : 'image/jpeg';
+      return sendJson(req, res, 201, {
+        ok: true,
+        url: `data:${mime};base64,${file.data.toString('base64')}`,
+        sizeBytes: file.data.length,
+      });
+    }
+
+    ensureDir(IMAGES_UPLOAD_DIR);
+    const storedName = `${crypto.randomUUID()}${detectedExt}`;
+    fs.writeFileSync(path.join(IMAGES_UPLOAD_DIR, storedName), file.data);
+    return sendJson(req, res, 201, {
+      ok: true,
+      url: `images/uploads/${storedName}`,
+      sizeBytes: file.data.length,
+    });
   }
 
   // Protected Admin resume download / inline preview

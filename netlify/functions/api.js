@@ -206,6 +206,20 @@ function isPdfBuffer(buf) {
   );
 }
 
+function detectAllowedImageExt(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) return '.png';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return '.jpg';
+  if (
+    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+    buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
+  ) return '.webp';
+  return null;
+}
+
 function parseMultipart(buffer, contentType) {
   const match = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType || '');
   if (!match) throw new Error('Missing multipart boundary.');
@@ -442,6 +456,37 @@ exports.handler = async (event) => {
           { 'Set-Cookie': `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=43200` }
         );
       }
+    }
+
+    if (route === '/api/admin/upload-image' && method === 'POST') {
+      const session = getSession(headers);
+      if (!session) return jsonResp(401, { error: 'Unauthorized. Please sign in.' });
+      const ct = getHeader(headers, 'content-type');
+      if (!ct.toLowerCase().startsWith('multipart/form-data')) {
+        return jsonResp(400, { error: 'Please upload an image using multipart form data.' });
+      }
+      const rawBuf = Buffer.from(event.body || '', event.isBase64Encoded ? 'base64' : 'utf8');
+      const { files } = parseMultipart(rawBuf, ct);
+      const file = files.image;
+      if (!file || !file.data || file.data.length === 0) {
+        return jsonResp(400, { error: 'Please select an image file to upload.' });
+      }
+      if (file.data.length > MAX_RESUME_BYTES) {
+        return jsonResp(413, { error: 'Image size must be 5 MB or smaller.' });
+      }
+      if (!/\.(png|jpe?g|webp)$/i.test(file.filename)) {
+        return jsonResp(400, { error: 'Only PNG, JPG, JPEG, or WebP images are allowed.' });
+      }
+      const ext = detectAllowedImageExt(file.data);
+      if (!ext) {
+        return jsonResp(400, { error: 'The uploaded file is not a valid PNG, JPG, JPEG, or WebP image.' });
+      }
+      const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+      return jsonResp(201, {
+        ok: true,
+        url: `data:${mime};base64,${file.data.toString('base64')}`,
+        sizeBytes: file.data.length,
+      });
     }
 
     if (route.startsWith('/api/admin/resumes/') && method === 'GET') {
